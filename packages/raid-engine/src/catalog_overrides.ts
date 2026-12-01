@@ -9,10 +9,12 @@ const STARAPTOR_MEGA_FORM_ID = 'STARAPTOR_MEGA';
 const MANECTRIC_MEGA_FORM_ID = 'MANECTRIC_MEGA';
 const CHANDELURE_MEGA_FORM_ID = 'CHANDELURE_MEGA';
 const CLEFABLE_MEGA_FORM_ID = 'CLEFABLE_MEGA';
+const SLOWBRO_MEGA_FORM_ID = 'SLOWBRO_MEGA';
 (RELEASED_MEGA_PLUS_FORM_IDS as Set<string>).add(STARAPTOR_MEGA_FORM_ID);
 (RELEASED_MEGA_PLUS_FORM_IDS as Set<string>).add(MANECTRIC_MEGA_FORM_ID);
 (RELEASED_MEGA_PLUS_FORM_IDS as Set<string>).add(CHANDELURE_MEGA_FORM_ID);
 (RELEASED_MEGA_PLUS_FORM_IDS as Set<string>).add(CLEFABLE_MEGA_FORM_ID);
+(RELEASED_MEGA_PLUS_FORM_IDS as Set<string>).add(SLOWBRO_MEGA_FORM_ID);
 
 export const BRAVE_BIRD_PLUS_POWERS: [number, number, number, number] = [150, 165, 180, 195];
 export const BRAVE_BIRD_PLUS: CalculatorMove = {
@@ -59,6 +61,19 @@ export const MOONBLAST_PLUS: CalculatorMove = {
     duration_ms: 4000,
     type: 'fairy',
     plus_powers: [...MOONBLAST_PLUS_POWERS],
+};
+
+export const CHILLING_WATER_PLUS_POWERS: [number, number, number, number] = [160, 176, 192, 208];
+export const CHILLING_WATER_PLUS: CalculatorMove = {
+    id: 'CHILLING_WATER_PLUS',
+    name: 'Chilling Water+',
+    power: 160,
+    // Provisional: other Mega + moves use 100 energy. Retain ordinary
+    // Chilling Water's duration until the separate +move timing is verified.
+    energy: -100,
+    duration_ms: 3500,
+    type: 'water',
+    plus_powers: [...CHILLING_WATER_PLUS_POWERS],
 };
 
 const STARAPTOR_BASE_FORM_ID = 'STARAPTOR';
@@ -167,6 +182,15 @@ export function withCurrentCatalogOverrides(catalog: CalculatorEntry[]): Calcula
             ? current.map(entry => entry === existingClefable ? mega : entry)
             : [...current, mega];
     }
+    current = current.map(entry => entry.form_id === SLOWBRO_MEGA_FORM_ID
+        ? {
+            ...entry,
+            mega_charged_moves: [
+                ...(entry.mega_charged_moves ?? []).filter(move => move.name !== CHILLING_WATER_PLUS.name),
+                {...CHILLING_WATER_PLUS, plus_powers: [...CHILLING_WATER_PLUS_POWERS]},
+            ],
+        }
+        : entry);
     return current;
 }
 

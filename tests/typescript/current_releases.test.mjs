@@ -8,7 +8,7 @@ import {withCurrentCatalogOverrides} from '../../build/catalog_overrides.js';
 import {createAutomaticRaidEngine} from '../../build/raid_engine_factory.js';
 import {buildStrategyPlayback} from '../../build/strategy_playback.js';
 import {calculateRankings} from '../../build/rankings.js';
-import {counterCandidate} from '../../build/raid_counters.js';
+import {counterCandidate, raidBossCatalog} from '../../build/raid_counters.js';
 
 const raw = JSON.parse(readFileSync(new URL('../../simulator/calculator_data.json', import.meta.url)));
 const catalog = withCurrentCatalogOverrides(raw);
@@ -103,6 +103,48 @@ test('Mega Clefable appears in fairy rankings and Moonblast+ is accepted by coun
     {formId: entry.form_id, fastMoveId: 'FAIRY_WIND_FAST', chargedMoveId: 'MOONBLAST_PLUS', shadow: false},
     {bossFormId: 'STARMIE', raidDifficulty: 'Tier 3', includeMegas: true}, shadows, legendaries);
   assert.equal(candidate.chargedMove.name, 'Moonblast+');
+});
+
+test('Daydream Destinations moves are available normally, including to the relevant Mega and Shadow forms', () => {
+  const publicEntries = new Map(publicCatalog(raw).map(entry => [entry.form_id, entry]));
+  for (const [formId, name] of [
+    ['REGIROCK', 'Meteor Beam'], ['REGICE', 'Ice Beam'], ['OMASTAR', 'Scald'],
+    ['STARAPTOR_MEGA', 'Blaze Kick'], ['CLEFABLE_MEGA', 'Mystical Fire'],
+    ['STARMIE_MEGA', 'Triple Axel'], ['ABOMASNOW_MEGA', 'Chilling Water'],
+    ['PYROAR', 'Swift'], ['PYROAR_FEMALE', 'Swift'],
+  ]) {
+    const entry = catalog.find(candidate => candidate.form_id === formId);
+    const move = entry.charged_moves.find(candidate => candidate.name === name);
+    assert.ok(move, `${formId} must learn ${name}`);
+    assert.equal(move.elite, false);
+    assert(publicEntries.get(formId).boss_charged_moves.includes(name));
+  }
+  assert(publicEntries.get('REGIROCK').shadow_charged_moves.includes('Meteor Beam'));
+  const regirock = catalog.find(entry => entry.form_id === 'REGIROCK');
+  const rows = calculateRankings([regirock], {
+    attackType: 'rock', partyPowerPlayers: 2, includeShadows: true, excludeLegacy: true,
+  }, shadows).rows;
+  assert.equal(rows.length, 2);
+  assert(rows.every(row => row.fastMove === 'Lock-On' && row.chargedMove === 'Meteor Beam'));
+});
+
+test('Pyukumuku is released and Soak works for both the raid boss and an attacker', () => {
+  const entry = catalog.find(candidate => candidate.form_id === 'PYUKUMUKU');
+  assert.equal(entry.released, true);
+  assert.deepEqual(entry.fast_moves.find(move => move.name === 'Soak'), {
+    id: 'SOAK_FAST', name: 'Soak', type: 'water', power: 6, energy: 18, duration_ms: 1000, elite: false,
+  });
+  assert(raidBossCatalog(catalog).some(boss => boss.formId === 'PYUKUMUKU'));
+  const setup = {
+    ...request, boss: 'PYUKUMUKU', boss_fast_move: 'Soak', boss_charged_move: 'Mirror Coat',
+    team: [{name: 'PYUKUMUKU', fast_move: 'Soak', charged_move: 'Mirror Coat', level: 40}],
+  };
+  const engine = createAutomaticRaidEngine(battle_config(setup, raw), raw);
+  engine.validate_settings();
+  const move = engine.createSimulation().players[0].pokemon.fast_move;
+  assert.equal(move.power, 6);
+  assert.equal(move.energy, 18);
+  assert.equal(move.duration, 1);
 });
 
 test('built rankings worker exposes the added Mega and both released legendary Shadows', async () => {

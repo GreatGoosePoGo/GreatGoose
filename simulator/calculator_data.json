@@ -884,6 +884,15 @@
         "energy": 4,
         "duration_ms": 500,
         "elite": false
+      },
+      {
+        "id": "WATERFALL_FAST",
+        "name": "Waterfall",
+        "type": "water",
+        "power": 13,
+        "energy": 7,
+        "duration_ms": 1000,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -4196,6 +4205,15 @@
         "power": 60,
         "energy": -50,
         "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "MYSTICAL_FIRE",
+        "name": "Mystical Fire",
+        "type": "fire",
+        "power": 60,
+        "energy": -33,
+        "duration_ms": 2000,
         "elite": false
       }
     ],
@@ -8415,6 +8433,24 @@
         "energy": -33,
         "duration_ms": 2000,
         "elite": false
+      },
+      {
+        "id": "EARTH_POWER",
+        "name": "Earth Power",
+        "type": "ground",
+        "power": 100,
+        "energy": -50,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "rock",
+        "power": 75,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
       }
     ],
     "released": true
@@ -8569,6 +8605,24 @@
         "name": "Wild Charge",
         "type": "electric",
         "power": 90,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "fighting",
+        "power": 40,
+        "energy": -33,
+        "duration_ms": 1500,
+        "elite": false
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "rock",
+        "power": 75,
         "energy": -50,
         "duration_ms": 2500,
         "elite": false
@@ -13566,6 +13620,15 @@
         "energy": -33,
         "duration_ms": 2500,
         "elite": false
+      },
+      {
+        "id": "TRIPLE_AXEL",
+        "name": "Triple Axel",
+        "type": "ice",
+        "power": 60,
+        "energy": -33,
+        "duration_ms": 2000,
+        "elite": false
       }
     ],
     "released": true
@@ -13693,6 +13756,15 @@
         "power": 45,
         "energy": -33,
         "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "TRIPLE_AXEL",
+        "name": "Triple Axel",
+        "type": "ice",
+        "power": 60,
+        "energy": -33,
+        "duration_ms": 2000,
         "elite": false
       }
     ],
@@ -14087,6 +14159,15 @@
         "energy": 5,
         "duration_ms": 500,
         "elite": false
+      },
+      {
+        "id": "KARATE_CHOP_FAST",
+        "name": "Karate Chop",
+        "type": "fighting",
+        "power": 10,
+        "energy": 13,
+        "duration_ms": 1000,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -14115,6 +14196,24 @@
         "power": 100,
         "energy": -100,
         "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "WILD_CHARGE",
+        "name": "Wild Charge",
+        "type": "electric",
+        "power": 90,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "CROSS_CHOP",
+        "name": "Cross Chop",
+        "type": "fighting",
+        "power": 50,
+        "energy": -50,
+        "duration_ms": 1500,
         "elite": false
       }
     ],
@@ -15709,6 +15808,15 @@
         "energy": -50,
         "duration_ms": 2500,
         "elite": true
+      },
+      {
+        "id": "SCALD",
+        "name": "Scald",
+        "type": "water",
+        "power": 75,
+        "energy": -50,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -20245,6 +20353,15 @@
         "energy": 14,
         "duration_ms": 1000,
         "elite": false
+      },
+      {
+        "id": "THUNDER_SHOCK_FAST",
+        "name": "Thunder Shock",
+        "type": "electric",
+        "power": 4,
+        "energy": 7,
+        "duration_ms": 500,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -20748,6 +20865,15 @@
         "power": 13,
         "energy": 9,
         "duration_ms": 1000,
+        "elite": false
+      },
+      {
+        "id": "LOW_KICK_FAST",
+        "name": "Low Kick",
+        "type": "fighting",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
         "elite": false
       }
     ],
@@ -32190,6 +32316,15 @@
         "energy": -33,
         "duration_ms": 2000,
         "elite": false
+      },
+      {
+        "id": "CHILLING_WATER",
+        "name": "Chilling Water",
+        "type": "water",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -38190,6 +38325,15 @@
         "energy": -33,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "rock",
+        "power": 75,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
       }
     ],
     "released": true
@@ -40848,6 +40992,15 @@
         "energy": -100,
         "duration_ms": 3500,
         "elite": true
+      },
+      {
+        "id": "METEOR_BEAM",
+        "name": "Meteor Beam",
+        "type": "rock",
+        "power": 140,
+        "energy": -100,
+        "duration_ms": 2000,
+        "elite": false
       }
     ],
     "released": true
@@ -40930,6 +41083,15 @@
         "energy": -100,
         "duration_ms": 2500,
         "elite": true
+      },
+      {
+        "id": "ICE_BEAM",
+        "name": "Ice Beam",
+        "type": "ice",
+        "power": 95,
+        "energy": -50,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -43295,6 +43457,15 @@
         "power": 90,
         "energy": -50,
         "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "BLAZE_KICK",
+        "name": "Blaze Kick",
+        "type": "fire",
+        "power": 40,
+        "energy": -33,
+        "duration_ms": 1000,
         "elite": false
       }
     ],
@@ -48929,6 +49100,15 @@
         "energy": -33,
         "duration_ms": 3500,
         "elite": false
+      },
+      {
+        "id": "CHILLING_WATER",
+        "name": "Chilling Water",
+        "type": "water",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -49017,6 +49197,15 @@
         "id": "ICY_WIND",
         "name": "Icy Wind",
         "type": "ice",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "CHILLING_WATER",
+        "name": "Chilling Water",
+        "type": "water",
         "power": 65,
         "energy": -33,
         "duration_ms": 3500,
@@ -59564,6 +59753,15 @@
         "energy": 8,
         "duration_ms": 1000,
         "elite": false
+      },
+      {
+        "id": "LOW_KICK_FAST",
+        "name": "Low Kick",
+        "type": "fighting",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -59601,6 +59799,15 @@
         "power": 70,
         "energy": -33,
         "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "rock",
+        "power": 75,
+        "energy": -50,
+        "duration_ms": 2500,
         "elite": false
       }
     ],
@@ -63143,6 +63350,15 @@
         "energy": 6,
         "duration_ms": 500,
         "elite": false
+      },
+      {
+        "id": "VOLT_SWITCH_FAST",
+        "name": "Volt Switch",
+        "type": "electric",
+        "power": 13,
+        "energy": 20,
+        "duration_ms": 1500,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -63171,6 +63387,24 @@
         "power": 65,
         "energy": -33,
         "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "LUNGE",
+        "name": "Lunge",
+        "type": "bug",
+        "power": 55,
+        "energy": -33,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "AQUA_TAIL",
+        "name": "Aqua Tail",
+        "type": "water",
+        "power": 50,
+        "energy": -33,
+        "duration_ms": 2000,
         "elite": false
       }
     ],
@@ -63262,6 +63496,24 @@
         "power": 70,
         "energy": -33,
         "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "LUNGE",
+        "name": "Lunge",
+        "type": "bug",
+        "power": 55,
+        "energy": -33,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "PSYCHIC_FANGS",
+        "name": "Psychic Fangs",
+        "type": "psychic",
+        "power": 25,
+        "energy": -33,
+        "duration_ms": 1000,
         "elite": false
       }
     ],
@@ -63977,6 +64229,15 @@
         "power": 70,
         "energy": -33,
         "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "fighting",
+        "power": 40,
+        "energy": -33,
+        "duration_ms": 1500,
         "elite": false
       }
     ],
@@ -72970,6 +73231,15 @@
         "energy": -33,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "normal",
+        "power": 65,
+        "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
       }
     ],
     "released": true
@@ -73062,6 +73332,15 @@
         "energy": -100,
         "duration_ms": 4000,
         "elite": false
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "normal",
+        "power": 65,
+        "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
       }
     ],
     "released": true
@@ -73153,6 +73432,15 @@
         "power": 160,
         "energy": -100,
         "duration_ms": 4000,
+        "elite": false
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "normal",
+        "power": 65,
+        "energy": -50,
+        "duration_ms": 3000,
         "elite": false
       }
     ],
@@ -77519,6 +77807,15 @@
         "energy": -50,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "PSYCHIC_FANGS",
+        "name": "Psychic Fangs",
+        "type": "psychic",
+        "power": 25,
+        "energy": -33,
+        "duration_ms": 1000,
+        "elite": false
       }
     ],
     "released": true
@@ -79485,6 +79782,15 @@
         "id": "ICY_WIND",
         "name": "Icy Wind",
         "type": "ice",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "CHILLING_WATER",
+        "name": "Chilling Water",
+        "type": "water",
         "power": 65,
         "energy": -33,
         "duration_ms": 3500,
@@ -85286,6 +85592,15 @@
         "energy": -50,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "CHILLING_WATER",
+        "name": "Chilling Water",
+        "type": "water",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -85312,6 +85627,15 @@
         "energy": 9,
         "duration_ms": 1000,
         "elite": false
+      },
+      {
+        "id": "SOAK_FAST",
+        "name": "Soak",
+        "type": "water",
+        "power": 6,
+        "energy": 18,
+        "duration_ms": 1000,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -85325,7 +85649,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "TYPE_NULL",
@@ -87963,6 +88287,15 @@
         "type": "normal",
         "power": 65,
         "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "HEAT_WAVE",
+        "name": "Heat Wave",
+        "type": "fire",
+        "power": 95,
+        "energy": -100,
         "duration_ms": 3000,
         "elite": false
       }
@@ -92116,6 +92449,15 @@
         "energy": 4,
         "duration_ms": 500,
         "elite": false
+      },
+      {
+        "id": "VOLT_SWITCH_FAST",
+        "name": "Volt Switch",
+        "type": "electric",
+        "power": 13,
+        "energy": 20,
+        "duration_ms": 1500,
+        "elite": false
       }
     ],
     "charged_moves": [
@@ -92135,6 +92477,24 @@
         "power": 100,
         "energy": -100,
         "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "ground",
+        "power": 100,
+        "energy": -50,
+        "duration_ms": 4500,
+        "elite": false
+      },
+      {
+        "id": "PSYCHIC_FANGS",
+        "name": "Psychic Fangs",
+        "type": "psychic",
+        "power": 25,
+        "energy": -33,
+        "duration_ms": 1000,
         "elite": false
       }
     ],
@@ -101226,6 +101586,15 @@
         "energy": -33,
         "duration_ms": 3500,
         "elite": false
+      },
+      {
+        "id": "DYNAMIC_PUNCH",
+        "name": "Dynamic Punch",
+        "type": "fighting",
+        "power": 85,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
       }
     ],
     "released": true
@@ -104112,6 +104481,15 @@
         "name": "Upper Hand",
         "type": "fighting",
         "power": 50,
+        "energy": -33,
+        "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "TRIPLE_AXEL",
+        "name": "Triple Axel",
+        "type": "ice",
+        "power": 60,
         "energy": -33,
         "duration_ms": 2000,
         "elite": false

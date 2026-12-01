@@ -50,6 +50,17 @@
       "official_source": "https://pokemongo.com/news/go-battle-league-twilight-trails",
       "move_stat_source": "https://pokemongohub.net/post/pvp/go-battle-league-twilight-trails-attack-changes-and-new-moves/",
       "notes": "Psycho Boost uses its new raid values of 130 power and 33 energy. All announced move-pool additions are current, non-Elite moves; eligible Mega forms inherit their base species' additions."
+    },
+    "daydream_destinations_move_update": {
+      "effective_utc": "2026-12-01T21:00:00Z",
+      "official_source": "https://pokemongo.com/en/news/go-battle-league-daydream-destinations",
+      "notes": "All 39 announced move assignments are ordinary non-Elite moves; Mega forms inherit the corresponding base species' additions. The 13 move rebalances concern Trainer Battles and do not change raid values."
+    },
+    "tropical_paradise_release": {
+      "effective_local_date": "2026-12-01",
+      "official_source": "https://pokemongo.com/en/news/tropical-paradise-2026",
+      "move_stat_source": "https://www.dittobase.com/pokemon-go/moves/soak",
+      "notes": "Pyukumuku is released with Soak (6 power, 18 energy, 1 second). Mega Slowbro has the announced Chilling Water+ power; its energy cost of 100 and 3.5-second duration are provisional until verified."
     }
   },
   "typescript_sha256": {
