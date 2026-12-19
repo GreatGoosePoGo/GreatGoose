@@ -51,7 +51,7 @@ function rankingData(): Promise<RankingData> {
 
 self.onmessage = async (event: MessageEvent) => {
     const {
-        id, attackType, secondaryType, includeMegas, includeShadows, includeLegendaries,
+        id, attackType, secondaryType, includeMegas, includeShadows, includeLegendaries, includeUnreleased,
         bossAttack, bossMoveType, megaLevel, mode, level, partyPowerPlayers,
         partySize, relobbySeconds, excludeLegacy, splitLegacy, kind, formId, shadow,
     } = event.data ?? {};
@@ -61,6 +61,7 @@ self.onmessage = async (event: MessageEvent) => {
             attackType, secondaryType, mode, level, partyPowerPlayers, partySize, relobbySeconds,
             includeMegas: includeMegas !== false,
             includeShadows: Boolean(includeShadows),
+            includeUnreleased: Boolean(includeUnreleased),
             includeLegendaries: includeLegendaries !== false,
             excludeLegacy: Boolean(excludeLegacy),
             splitLegacy: Boolean(splitLegacy),

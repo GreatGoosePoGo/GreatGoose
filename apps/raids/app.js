@@ -47,9 +47,10 @@ function option(value, label = value) {
 }
 
 function labelForPokemon(pokemon) {
-  return pokemon.form_id === pokemon.name.toUpperCase().replaceAll(" ", "_")
+  const name = pokemon.form_id === pokemon.name.toUpperCase().replaceAll(" ", "_")
     ? pokemon.name
     : `${pokemon.name} — ${pokemon.form_id}`;
+  return pokemon.unreleased ? `${name} (unreleased)` : name;
 }
 
 function fillSelect(select, values, selected, labelForValue = value => value) {
@@ -295,9 +296,12 @@ function updateTeamMoves(row) {
     chargedSelect,
     shadow ? pokemon.shadow_charged_moves : pokemon.charged_moves,
     selectedCharged,
-    moveName => pokemon.mega_charged_moves.includes(moveName)
-      ? poweredMoveName(moveName, Number(megaLevelSelect.value))
-      : moveName,
+    moveName => {
+      const label = pokemon.mega_charged_moves.includes(moveName)
+        ? poweredMoveName(moveName, Number(megaLevelSelect.value))
+        : moveName;
+      return pokemon.unreleased_moves?.includes(moveName) ? `${label} (unreleased)` : label;
+    },
   );
 }
 

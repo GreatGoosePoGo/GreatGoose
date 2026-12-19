@@ -37,6 +37,7 @@
   let includeShadows = initialFlag("shadows");
   let includeLegendaries = initialFlag("legendaries");
   let excludeLegacy = params().get("excludeLegacy") === "1";
+  let includeUnreleased = params().get("unreleased") === "1";
 
   const elements = {
     boss: document.querySelector("#counter-boss"),
@@ -58,6 +59,7 @@
     shadows: document.querySelector("#counter-include-shadows"),
     legendaries: document.querySelector("#counter-include-legendaries"),
     legacy: document.querySelector("#counter-exclude-legacy"),
+    unreleased: document.querySelector("#counter-include-unreleased"),
     generate: document.querySelector("#generate-counters"),
     settings: document.querySelector("#counter-settings"),
     settingsSummary: document.querySelector("#counter-settings-summary"),
@@ -88,7 +90,7 @@
     elements.boss, elements.difficulty, elements.level, elements.weather,
     elements.friendship, elements.dodgeStrategy, elements.playerStrategy,
     elements.megaLevel, elements.partyPower, elements.megas, elements.shadows, elements.legendaries,
-    elements.legacy, elements.bossFast, elements.bossCharged,
+    elements.legacy, elements.unreleased, elements.bossFast, elements.bossCharged,
   ];
 
   function params() {
@@ -148,7 +150,11 @@
 
   async function loadBosses() {
     if (bosses) return bosses;
-    const result = await workerRequest({mode: "catalog"}, {cacheKey: "boss-catalog"});
+    const preview = includeUnreleased;
+    const result = await workerRequest({mode: "catalog", includeUnreleased: preview}, {
+      cacheKey: `boss-catalog:${Number(preview)}`,
+    });
+    if (preview !== includeUnreleased) return loadBosses();
     bosses = result.bosses;
     const nameCounts = new Map();
     for (const boss of bosses) {
@@ -167,13 +173,14 @@
       }
       const option = document.createElement("option");
       option.value = optionLabel;
-      option.label = `#${boss.dexNumber} · ${boss.types.join(" / ")}`;
+      option.label = `#${boss.dexNumber} · ${boss.types.join(" / ")}${boss.unreleased ? " · Unreleased" : ""}`;
       fragment.append(option);
     }
     elements.bossOptions.replaceChildren(fragment);
     const requestedId = params().get("raidBoss") ?? "MEWTWO";
     const requested = bossLookup.get(requestedId.toLocaleLowerCase());
     if (requested) elements.boss.value = requested.optionLabel;
+    else if (!resolveBoss()) elements.boss.value = "";
     const requestedDifficulty = params().get("raidDifficulty");
     if ([...elements.difficulty.options].some(option => option.value === requestedDifficulty)) {
       elements.difficulty.value = requestedDifficulty;
@@ -276,6 +283,7 @@
       partyPowerPlayers: Number(elements.partyPower.value),
       includeMegas,
       includeShadows,
+      includeUnreleased,
       includeLegendaries,
       excludeLegacy,
     };
@@ -300,6 +308,8 @@
     url.searchParams.set("shadows", settings.includeShadows ? "1" : "0");
     url.searchParams.set("legendaries", settings.includeLegendaries ? "1" : "0");
     url.searchParams.set("excludeLegacy", settings.excludeLegacy ? "1" : "0");
+    if (settings.includeUnreleased) url.searchParams.set("unreleased", "1");
+    else url.searchParams.delete("unreleased");
     for (const [param, value] of [["bossFast", settings.bossFastMoveId], ["bossCharged", settings.bossChargedMoveId]]) {
       if (value) url.searchParams.set(param, value);
       else url.searchParams.delete(param);
@@ -314,7 +324,7 @@
       settings.dodgeStrategy, settings.playerStrategy, settings.megaLevel,
       settings.partyPowerPlayers,
       Number(settings.includeMegas), Number(settings.includeShadows),
-      Number(settings.includeLegendaries), Number(settings.excludeLegacy),
+      Number(settings.includeLegendaries), Number(settings.excludeLegacy), Number(settings.includeUnreleased),
       settings.bossFastMoveId || "all", settings.bossChargedMoveId || "all",
     ].join(":");
   }
@@ -697,6 +707,7 @@
     elements.shadows.setAttribute("aria-pressed", String(includeShadows));
     elements.legendaries.setAttribute("aria-pressed", String(includeLegendaries));
     elements.legacy.setAttribute("aria-pressed", String(excludeLegacy));
+    elements.unreleased.setAttribute("aria-pressed", String(includeUnreleased));
   }
 
   function settingsChanged() {
@@ -734,6 +745,21 @@
   bindFilter(elements.shadows, () => includeShadows, value => { includeShadows = value; });
   bindFilter(elements.legendaries, () => includeLegendaries, value => { includeLegendaries = value; });
   bindFilter(elements.legacy, () => excludeLegacy, value => { excludeLegacy = value; });
+  elements.unreleased.addEventListener("click", async () => {
+    includeUnreleased = !includeUnreleased;
+    syncFilterButtons();
+    bosses = null;
+    elements.unreleased.disabled = true;
+    try {
+      await loadBosses();
+      settingsChanged();
+    } catch (error) {
+      elements.error.textContent = error instanceof Error ? error.message : String(error);
+      elements.error.hidden = false;
+    } finally {
+      elements.unreleased.disabled = false;
+    }
+  });
   for (const select of [
     elements.difficulty, elements.level, elements.weather, elements.friendship,
     elements.dodgeStrategy, elements.playerStrategy, elements.megaLevel, elements.partyPower,

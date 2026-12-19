@@ -32759,7 +32759,24 @@
         "elite": false
       }
     ],
-    "released": true
+    "released": true,
+    "mega_charged_moves": [
+      {
+        "id": "NIGHT_SHADE_PLUS",
+        "name": "Night Shade+",
+        "type": "ghost",
+        "power": 160,
+        "energy": -100,
+        "duration_ms": 2500,
+        "elite": false,
+        "plus_powers": [
+          160,
+          176,
+          192,
+          208
+        ]
+      }
+    ]
   },
   {
     "id": "MAWILE",
@@ -39725,7 +39742,25 @@
         "elite": false
       }
     ],
-    "released": true
+    "released": true,
+    "mega_charged_moves": [
+      {
+        "id": "ICE_BEAM_PLUS",
+        "name": "Ice Beam+",
+        "type": "ice",
+        "power": 170,
+        "energy": -100,
+        "duration_ms": 3500,
+        "elite": false,
+        "plus_powers": [
+          170,
+          187,
+          204,
+          221
+        ],
+        "available_from": "2026-12-22T10:00:00"
+      }
+    ]
   },
   {
     "id": "SPHEAL",
@@ -49385,6 +49420,15 @@
         "energy": -33,
         "duration_ms": 2500,
         "elite": false
+      },
+      {
+        "id": "MAGNET_BOMB",
+        "name": "Magnet Bomb",
+        "type": "steel",
+        "power": 75,
+        "energy": -33,
+        "duration_ms": 3000,
+        "elite": true
       }
     ],
     "released": true
@@ -50908,6 +50952,98 @@
       }
     ],
     "released": true
+  },
+  {
+    "id": "FROSLASS_MEGA",
+    "form_id": "FROSLASS_MEGA",
+    "dex_number": 478,
+    "name": "Mega Froslass",
+    "types": [
+      "ice",
+      "ghost"
+    ],
+    "stats": {
+      "stamina": 172,
+      "attack": 289,
+      "defense": 194
+    },
+    "fast_moves": [
+      {
+        "id": "POWDER_SNOW_FAST",
+        "name": "Powder Snow",
+        "type": "ice",
+        "power": 6,
+        "energy": 15,
+        "duration_ms": 1000,
+        "elite": false
+      },
+      {
+        "id": "HEX_FAST",
+        "name": "Hex",
+        "type": "ghost",
+        "power": 8,
+        "energy": 13,
+        "duration_ms": 1000,
+        "elite": false
+      }
+    ],
+    "charged_moves": [
+      {
+        "id": "AVALANCHE",
+        "name": "Avalanche",
+        "type": "ice",
+        "power": 85,
+        "energy": -50,
+        "duration_ms": 2500,
+        "elite": false
+      },
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "dark",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "SHADOW_BALL",
+        "name": "Shadow Ball",
+        "type": "ghost",
+        "power": 100,
+        "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "TRIPLE_AXEL",
+        "name": "Triple Axel",
+        "type": "ice",
+        "power": 60,
+        "energy": -33,
+        "duration_ms": 2000,
+        "elite": false
+      }
+    ],
+    "released": false,
+    "available_from": "2027-01-09T14:00:00",
+    "mega_charged_moves": [
+      {
+        "id": "WEATHER_BALL_ICE_PLUS",
+        "name": "Weather Ball (Ice)+",
+        "type": "ice",
+        "power": 125,
+        "energy": -100,
+        "duration_ms": 1500,
+        "elite": false,
+        "plus_powers": [
+          125,
+          138,
+          150,
+          162
+        ]
+      }
+    ]
   },
   {
     "id": "ROTOM",
@@ -60249,6 +60385,15 @@
         "energy": 13,
         "duration_ms": 1000,
         "elite": false
+      },
+      {
+        "id": "SUCKER_PUNCH_FAST",
+        "name": "Sucker Punch",
+        "type": "dark",
+        "power": 5,
+        "energy": 6,
+        "duration_ms": 500,
+        "elite": true
       }
     ],
     "charged_moves": [
@@ -78556,6 +78701,80 @@
     "released": true
   },
   {
+    "id": "SLIGGOO",
+    "form_id": "SLIGGOO_HISUIAN",
+    "dex_number": 705,
+    "name": "Hisuian Sliggoo",
+    "types": [
+      "steel",
+      "dragon"
+    ],
+    "stats": {
+      "stamina": 151,
+      "attack": 153,
+      "defense": 190
+    },
+    "fast_moves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "normal",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
+        "elite": false
+      },
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "water",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
+        "elite": false
+      }
+    ],
+    "charged_moves": [
+      {
+        "id": "HEAVY_SLAM",
+        "name": "Heavy Slam",
+        "type": "steel",
+        "power": 70,
+        "energy": -50,
+        "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "DRAGON_PULSE",
+        "name": "Dragon Pulse",
+        "type": "dragon",
+        "power": 90,
+        "energy": -50,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "SLUDGE_WAVE",
+        "name": "Sludge Wave",
+        "type": "poison",
+        "power": 105,
+        "energy": -100,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "water",
+        "power": 65,
+        "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
+      }
+    ],
+    "released": true
+  },
+  {
     "id": "GOODRA",
     "form_id": "GOODRA",
     "dex_number": 706,
@@ -78642,6 +78861,89 @@
         "energy": -33,
         "duration_ms": 2000,
         "elite": true
+      }
+    ],
+    "released": true
+  },
+  {
+    "id": "GOODRA",
+    "form_id": "GOODRA_HISUIAN",
+    "dex_number": 706,
+    "name": "Hisuian Goodra",
+    "types": [
+      "steel",
+      "dragon"
+    ],
+    "stats": {
+      "stamina": 190,
+      "attack": 211,
+      "defense": 255
+    },
+    "fast_moves": [
+      {
+        "id": "DRAGON_TAIL_FAST",
+        "name": "Dragon Tail",
+        "type": "dragon",
+        "power": 14,
+        "energy": 8,
+        "duration_ms": 1000,
+        "elite": false
+      },
+      {
+        "id": "IRON_TAIL_FAST",
+        "name": "Iron Tail",
+        "type": "steel",
+        "power": 14,
+        "energy": 6,
+        "duration_ms": 1000,
+        "elite": false
+      },
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "water",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
+        "elite": false
+      }
+    ],
+    "charged_moves": [
+      {
+        "id": "HEAVY_SLAM",
+        "name": "Heavy Slam",
+        "type": "steel",
+        "power": 70,
+        "energy": -50,
+        "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "DRACO_METEOR",
+        "name": "Draco Meteor",
+        "type": "dragon",
+        "power": 150,
+        "energy": -100,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "SLUDGE_WAVE",
+        "name": "Sludge Wave",
+        "type": "poison",
+        "power": 105,
+        "energy": -100,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "water",
+        "power": 135,
+        "energy": -100,
+        "duration_ms": 3500,
+        "elite": false
       }
     ],
     "released": true
@@ -87195,7 +87497,7 @@
     "id": "MINIOR",
     "form_id": "MINIOR",
     "dex_number": 774,
-    "name": "Minior",
+    "name": "Minior (Meteor Form)",
     "types": [
       "rock",
       "flying"
@@ -87254,13 +87556,13 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "MINIOR",
     "form_id": "MINIOR_BLUE",
     "dex_number": 774,
-    "name": "Minior (Blue Plumage)",
+    "name": "Minior (Blue Core)",
     "types": [
       "rock",
       "flying"
@@ -87319,13 +87621,13 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "MINIOR",
     "form_id": "MINIOR_GREEN",
     "dex_number": 774,
-    "name": "Minior (Green Plumage)",
+    "name": "Minior (Green Core)",
     "types": [
       "rock",
       "flying"
@@ -87384,13 +87686,13 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "MINIOR",
     "form_id": "MINIOR_INDIGO",
     "dex_number": 774,
-    "name": "Minior",
+    "name": "Minior (Indigo Core)",
     "types": [
       "rock",
       "flying"
@@ -87455,7 +87757,7 @@
     "id": "MINIOR",
     "form_id": "MINIOR_ORANGE",
     "dex_number": 774,
-    "name": "Minior",
+    "name": "Minior (Orange Core)",
     "types": [
       "rock",
       "flying"
@@ -87520,7 +87822,7 @@
     "id": "MINIOR",
     "form_id": "MINIOR_RED",
     "dex_number": 774,
-    "name": "Minior",
+    "name": "Minior (Red Core)",
     "types": [
       "rock",
       "flying"
@@ -87579,13 +87881,13 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "MINIOR",
     "form_id": "MINIOR_VIOLET",
     "dex_number": 774,
-    "name": "Minior",
+    "name": "Minior (Violet Core)",
     "types": [
       "rock",
       "flying"
@@ -87650,7 +87952,7 @@
     "id": "MINIOR",
     "form_id": "MINIOR_YELLOW",
     "dex_number": 774,
-    "name": "Minior (Yellow Plumage)",
+    "name": "Minior (Yellow Core)",
     "types": [
       "rock",
       "flying"
@@ -87709,7 +88011,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "KOMALA",
@@ -88301,6 +88603,89 @@
       }
     ],
     "released": true
+  },
+  {
+    "id": "DRAMPA_MEGA",
+    "form_id": "DRAMPA_MEGA",
+    "dex_number": 780,
+    "name": "Mega Drampa",
+    "types": [
+      "normal",
+      "dragon"
+    ],
+    "stats": {
+      "stamina": 186,
+      "attack": 278,
+      "defense": 210
+    },
+    "fast_moves": [
+      {
+        "id": "DRAGON_BREATH_FAST",
+        "name": "Dragon Breath",
+        "type": "dragon",
+        "power": 6,
+        "energy": 4,
+        "duration_ms": 500,
+        "elite": false
+      },
+      {
+        "id": "EXTRASENSORY_FAST",
+        "name": "Extrasensory",
+        "type": "psychic",
+        "power": 11,
+        "energy": 11,
+        "duration_ms": 1000,
+        "elite": false
+      }
+    ],
+    "charged_moves": [
+      {
+        "id": "OUTRAGE",
+        "name": "Outrage",
+        "type": "dragon",
+        "power": 110,
+        "energy": -50,
+        "duration_ms": 4000,
+        "elite": false
+      },
+      {
+        "id": "DRAGON_PULSE",
+        "name": "Dragon Pulse",
+        "type": "dragon",
+        "power": 90,
+        "energy": -50,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "FLY",
+        "name": "Fly",
+        "type": "flying",
+        "power": 90,
+        "energy": -50,
+        "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "normal",
+        "power": 65,
+        "energy": -50,
+        "duration_ms": 3000,
+        "elite": false
+      },
+      {
+        "id": "HEAT_WAVE",
+        "name": "Heat Wave",
+        "type": "fire",
+        "power": 95,
+        "energy": -100,
+        "duration_ms": 3000,
+        "elite": false
+      }
+    ],
+    "released": false
   },
   {
     "id": "DHELMISE",
@@ -91983,6 +92368,15 @@
         "energy": -50,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "ICY_WIND",
+        "name": "Icy Wind",
+        "type": "ice",
+        "power": 65,
+        "energy": -33,
+        "duration_ms": 3500,
+        "elite": true
       }
     ],
     "released": true
@@ -93012,6 +93406,80 @@
         "power": 60,
         "energy": -33,
         "duration_ms": 3000,
+        "elite": false
+      }
+    ],
+    "released": true
+  },
+  {
+    "id": "CRAMORANT",
+    "form_id": "CRAMORANT",
+    "dex_number": 845,
+    "name": "Cramorant",
+    "types": [
+      "flying",
+      "water"
+    ],
+    "stats": {
+      "stamina": 172,
+      "attack": 173,
+      "defense": 163
+    },
+    "fast_moves": [
+      {
+        "id": "PECK_FAST",
+        "name": "Peck",
+        "type": "flying",
+        "power": 10,
+        "energy": 10,
+        "duration_ms": 1000,
+        "elite": false
+      },
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "water",
+        "power": 5,
+        "energy": 5,
+        "duration_ms": 500,
+        "elite": false
+      }
+    ],
+    "charged_moves": [
+      {
+        "id": "DIVE",
+        "name": "Dive",
+        "type": "water",
+        "power": 70,
+        "energy": -33,
+        "duration_ms": 3300,
+        "elite": false
+      },
+      {
+        "id": "FLY",
+        "name": "Fly",
+        "type": "flying",
+        "power": 90,
+        "energy": -50,
+        "duration_ms": 2000,
+        "elite": false
+      },
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "water",
+        "power": 135,
+        "energy": -100,
+        "duration_ms": 3500,
+        "elite": false
+      },
+      {
+        "id": "SURF",
+        "name": "Surf",
+        "type": "water",
+        "power": 60,
+        "energy": -50,
+        "duration_ms": 1500,
         "elite": false
       }
     ],
@@ -101733,6 +102201,16 @@
         "energy": -33,
         "duration_ms": 2500,
         "elite": false
+      },
+      {
+        "id": "ARMOR_CANNON",
+        "name": "Armor Cannon",
+        "type": "fire",
+        "power": 160,
+        "energy": -100,
+        "duration_ms": 1500,
+        "elite": true,
+        "available_from": "2027-01-16T14:00:00"
       }
     ],
     "released": true
@@ -101807,6 +102285,16 @@
         "energy": -50,
         "duration_ms": 3000,
         "elite": false
+      },
+      {
+        "id": "BITTER_BLADE",
+        "name": "Bitter Blade",
+        "type": "fire",
+        "power": 75,
+        "energy": -33,
+        "duration_ms": 2000,
+        "elite": true,
+        "available_from": "2027-01-16T14:00:00"
       }
     ],
     "released": true
@@ -102140,7 +102628,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "MABOSSTIFF",
@@ -102204,7 +102692,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "SHROODLE",
@@ -102417,7 +102905,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "BRAMBLEGHAST",
@@ -102482,7 +102970,7 @@
         "elite": false
       }
     ],
-    "released": false
+    "released": true
   },
   {
     "id": "TOEDSCOOL",
@@ -105741,6 +106229,15 @@
         "energy": -50,
         "duration_ms": 2000,
         "elite": false
+      },
+      {
+        "id": "KOWTOW_CLEAVE",
+        "name": "Kowtow Cleave",
+        "type": "dark",
+        "power": 85,
+        "energy": -50,
+        "duration_ms": 2000,
+        "elite": true
       }
     ],
     "released": true

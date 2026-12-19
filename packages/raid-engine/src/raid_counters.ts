@@ -3,7 +3,7 @@ import {
     PARTY_POWER_PLAYERS, partyPowerThreshold, type PartyPowerPlayers,
 } from './party_power.js';
 import {RELEASED_MEGA_PLUS_FORM_IDS, type MegaLevel} from './rankings.js';
-import {isPlayerMoveAvailable} from './move_availability.js';
+import {isFormReleased, isMoveReleased, isPlayerMoveAvailable} from './move_availability.js';
 import {createAutomaticRaidEngine} from './raid_engine_factory.js';
 import {type RaidEngine, type Move} from './super_mega_raid_simulator.js';
 import type {
@@ -41,6 +41,7 @@ export interface RaidCounterSettings {
     bossChargedMoveId?: string;
     includeMegas?: boolean;
     includeShadows?: boolean;
+    includeUnreleased?: boolean;
     includeLegendaries?: boolean;
     megaLevel?: MegaLevel;
     level?: RaidCounterLevel;
@@ -138,6 +139,7 @@ export interface RaidBossOption {
     formId: string;
     dexNumber: number;
     name: string;
+    unreleased?: boolean;
     types: string[];
     fastMoveCount: number;
     chargedMoveCount: number;
@@ -204,12 +206,12 @@ export function counterCandidate(
     settings: RaidCounterSettings, shadows: ReadonlySet<string>, legendaries: ReadonlySet<number>,
 ): Candidate {
     const entry = catalog.find(entry => entry.form_id === pick.formId);
-    if (!entry || entry.released !== true || INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)) {
+    if (!entry || (!settings.includeUnreleased && !isFormReleased(entry)) || INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)) {
         throw new Error('Unknown or unreleased counter Pokémon.');
     }
-    const fastMove = playerFastMoves(entry, settings.excludeLegacy, pick.shadow)
+    const fastMove = playerFastMoves(entry, settings.excludeLegacy, pick.shadow, settings.includeUnreleased)
         .find(move => move.id === pick.fastMoveId);
-    const chargedMove = playerChargedMoves(entry, settings.excludeLegacy, pick.shadow)
+    const chargedMove = playerChargedMoves(entry, settings.excludeLegacy, pick.shadow, settings.includeUnreleased)
         .find(move => move.id === pick.chargedMoveId);
     const mega = isMegaOrPrimal(entry);
     const legendary = legendaries.has(entry.dex_number);
@@ -268,26 +270,27 @@ function uniqueMoves(moves: CalculatorMove[]): CalculatorMove[] {
     return [...result.values()];
 }
 
-function playerFastMoves(entry: CalculatorEntry, excludeLegacy = false, shadow = false): CalculatorMove[] {
+function playerFastMoves(entry: CalculatorEntry, excludeLegacy = false, shadow = false, includeUnreleased = false): CalculatorMove[] {
     return uniqueMoves([
         ...entry.fast_moves,
         ...(entry.exclusive_fast_moves ?? []),
     ]).filter(move => move.energy > 0 && move.duration_ms > 0
-        && isPlayerMoveAvailable(move, {shadow, excludeLegacy}));
+        && isPlayerMoveAvailable(move, {shadow, excludeLegacy, includeUnreleased}));
 }
 
-function playerChargedMoves(entry: CalculatorEntry, excludeLegacy = false, shadow = false): CalculatorMove[] {
+function playerChargedMoves(entry: CalculatorEntry, excludeLegacy = false, shadow = false, includeUnreleased = false): CalculatorMove[] {
     return uniqueMoves([
         ...entry.charged_moves,
         ...(entry.exclusive_charged_moves ?? []),
         ...(RELEASED_MEGA_PLUS_FORM_IDS.has(entry.form_id)
             ? entry.mega_charged_moves ?? [] : []),
     ]).filter(move => move.energy < 0 && move.duration_ms > 0
-        && isPlayerMoveAvailable(move, {shadow, excludeLegacy}));
+        && isPlayerMoveAvailable(move, {shadow, excludeLegacy, includeUnreleased}));
 }
 
-function ordinaryBossMoves(moves: CalculatorMove[]): CalculatorMove[] {
-    return uniqueMoves(moves.filter(move => !move.elite && move.duration_ms > 0));
+function ordinaryBossMoves(moves: CalculatorMove[], includeUnreleased = false): CalculatorMove[] {
+    return uniqueMoves(moves.filter(move => !move.elite && move.duration_ms > 0
+        && (includeUnreleased || isMoveReleased(move))));
 }
 
 function movePower(move: CalculatorMove, megaLevel: MegaLevel): number {
@@ -381,22 +384,23 @@ function evenlySample<T>(values: T[], limit: number): T[] {
         values[Math.floor((index + 0.5) * values.length / limit)]);
 }
 
-export function raidBossCatalog(catalog: CalculatorEntry[]): RaidBossOption[] {
+export function raidBossCatalog(catalog: CalculatorEntry[], includeUnreleased = false): RaidBossOption[] {
     return catalog
         .filter(entry => entry?.stats
-            && entry.released === true
+            && (includeUnreleased || isFormReleased(entry))
             && !INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)
-            && ordinaryBossMoves(entry.fast_moves ?? []).length > 0
-            && ordinaryBossMoves(entry.charged_moves ?? []).length > 0)
+            && ordinaryBossMoves(entry.fast_moves ?? [], includeUnreleased).length > 0
+            && ordinaryBossMoves(entry.charged_moves ?? [], includeUnreleased).length > 0)
         .map(entry => ({
             formId: entry.form_id,
             dexNumber: entry.dex_number,
             name: entry.name,
+            unreleased: !isFormReleased(entry),
             types: entry.types,
-            fastMoveCount: ordinaryBossMoves(entry.fast_moves).length,
-            chargedMoveCount: ordinaryBossMoves(entry.charged_moves).length,
-            fastMoves: ordinaryBossMoves(entry.fast_moves).map(({id, name, type}) => ({id, name, type})),
-            chargedMoves: ordinaryBossMoves(entry.charged_moves).map(({id, name, type}) => ({id, name, type})),
+            fastMoveCount: ordinaryBossMoves(entry.fast_moves, includeUnreleased).length,
+            chargedMoveCount: ordinaryBossMoves(entry.charged_moves, includeUnreleased).length,
+            fastMoves: ordinaryBossMoves(entry.fast_moves, includeUnreleased).map(({id, name, type}) => ({id, name, type})),
+            chargedMoves: ordinaryBossMoves(entry.charged_moves, includeUnreleased).map(({id, name, type}) => ({id, name, type})),
         }))
         .sort((a, b) => a.dexNumber - b.dexNumber
             || a.name.localeCompare(b.name)
@@ -415,10 +419,11 @@ export function prepareRaidCounterScenario(
     if (!RAID_COUNTER_DIFFICULTIES.includes(settings.raidDifficulty)) {
         throw new Error(`Unknown raid difficulty: ${settings.raidDifficulty}`);
     }
-    const boss = catalog.find(entry => entry.form_id === settings.bossFormId && entry.released === true);
+    const boss = catalog.find(entry => entry.form_id === settings.bossFormId
+        && (settings.includeUnreleased || isFormReleased(entry)));
     if (!boss) throw new Error('Choose a valid raid boss.');
-    const allFast = ordinaryBossMoves(boss.fast_moves ?? []);
-    const allCharged = ordinaryBossMoves(boss.charged_moves ?? []);
+    const allFast = ordinaryBossMoves(boss.fast_moves ?? [], settings.includeUnreleased);
+    const allCharged = ordinaryBossMoves(boss.charged_moves ?? [], settings.includeUnreleased);
     const filterBossMoves = (moves: CalculatorMove[], id: string | undefined) => {
         if (!id) return moves;
         const move = moves.find(move => move.id === id);
@@ -538,7 +543,8 @@ export function calculateRaidCounters(
     const playerCpm = PLAYER_CPM_BY_LEVEL[level];
     const candidates: Candidate[] = [];
     for (const entry of catalog) {
-        if (!entry?.stats || entry.released !== true || INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)) continue;
+        if (!entry?.stats || (!settings.includeUnreleased && !isFormReleased(entry))
+            || INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)) continue;
         const mega = isMegaOrPrimal(entry);
         const legendary = legendaryDexNumbers.has(entry.dex_number);
         if (!includeMegas && mega) continue;
@@ -546,8 +552,8 @@ export function calculateRaidCounters(
         const shadowStates = includeShadows && !mega && shadowFormIds.has(entry.form_id)
             ? [false, true] : [false];
         for (const shadow of shadowStates) {
-            const fastMoves = playerFastMoves(entry, excludeLegacy, shadow);
-            const chargedMoves = playerChargedMoves(entry, excludeLegacy, shadow);
+            const fastMoves = playerFastMoves(entry, excludeLegacy, shadow, settings.includeUnreleased);
+            const chargedMoves = playerChargedMoves(entry, excludeLegacy, shadow, settings.includeUnreleased);
             if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
             const attack = (entry.stats.attack + 15) * playerCpm;
             const defense = (entry.stats.defense + 15) * playerCpm;

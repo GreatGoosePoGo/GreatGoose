@@ -67,7 +67,10 @@ function notice(msg) {
   timer = setTimeout(() => ($('status').hidden = true), 2400);
 }
 function catalog() {
-  const allowed = forms.map((p) => $('unreleased').checked || p.released);
+  const includeUnreleased = $('unreleased').checked;
+  const now = Date.now();
+  const hasLaunched = (date) => Boolean(date && Date.parse(date) <= now);
+  const allowed = forms.map((p) => includeUnreleased || p.released || hasLaunched(p.availableFrom));
   formNames = forms.map((p, i) => (allowed[i] ? normal(p.name) : ''));
   $('pokemon').innerHTML = [...new Set(forms.filter((p, i) => allowed[i]).map((p) => p.name))]
     .sort()
@@ -75,7 +78,13 @@ function catalog() {
     .join('');
   const level = +$('mega').value;
   const list = moves
-    .filter((m) => (!m.plus || level) && m.users.some((i) => allowed[i]))
+    .filter((m) => !m.plus || level)
+    .map((m) => ({
+      ...m,
+      users: m.users.filter((i) => allowed[i] &&
+        (includeUnreleased || !m.availableFrom?.[i] || hasLaunched(m.availableFrom[i]))),
+    }))
+    .filter((m) => m.users.length)
     .flatMap((m) => moveVariants(m, level));
   all = list.filter((m) => m.fast === fast);
   refs = list.filter((m) => m.fast !== fast).sort((a, b) => a.name.localeCompare(b.name));

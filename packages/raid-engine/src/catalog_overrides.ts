@@ -55,8 +55,6 @@ export const MOONBLAST_PLUS: CalculatorMove = {
     id: 'MOONBLAST_PLUS',
     name: 'Moonblast+',
     power: 160,
-    // Provisional energy and timing retain ordinary Moonblast's values until
-    // separate +move data is available; the announced power is user-supplied.
     energy: -100,
     duration_ms: 4000,
     type: 'fairy',
@@ -68,8 +66,6 @@ export const CHILLING_WATER_PLUS: CalculatorMove = {
     id: 'CHILLING_WATER_PLUS',
     name: 'Chilling Water+',
     power: 160,
-    // Provisional: other Mega + moves use 100 energy. Retain ordinary
-    // Chilling Water's duration until the separate +move timing is verified.
     energy: -100,
     duration_ms: 3500,
     type: 'water',

@@ -10,11 +10,12 @@ export type ExplorerMove = {
   time: number;
   plus?: number[];
   users: number[];
+  availableFrom?: Record<number, string>;
 };
 
 export function explorerCatalog(entries: CalculatorEntry[]) {
   const moves = new Map<string, ExplorerMove>();
-  const forms: { name: string; released: boolean }[] = [];
+  const forms: { name: string; released: boolean; availableFrom?: string }[] = [];
   for (const entry of entries) {
     if (
       ['RAIKOU_S', 'ENTEI_S', 'SUICUNE_S', 'LUGIA_S', 'HO_OH_S', 'LATIAS_S', 'LATIOS_S'].includes(
@@ -22,7 +23,9 @@ export function explorerCatalog(entries: CalculatorEntry[]) {
       )
     )
       continue;
-    const index = forms.push({ name: entry.name, released: entry.released }) - 1;
+    const index = forms.push({
+      name: entry.name, released: entry.released, availableFrom: entry.available_from,
+    }) - 1;
     function add(move: CalculatorMove, fast: boolean) {
       // Transform and Struggle have no ordinary energy cycle.
       if ((fast ? move.energy <= 0 : move.energy >= 0) || move.duration_ms <= 0) return;
@@ -38,8 +41,10 @@ export function explorerCatalog(entries: CalculatorEntry[]) {
           plus: move.plus_powers,
           users: [],
         });
-      const users = moves.get(move.id)!.users;
-      if (users.at(-1) !== index) users.push(index);
+      const catalogMove = moves.get(move.id)!;
+      if (catalogMove.users.at(-1) === index) return;
+      catalogMove.users.push(index);
+      if (move.available_from) (catalogMove.availableFrom ??= {})[index] = move.available_from;
     }
     for (const m of [...entry.fast_moves, ...(entry.exclusive_fast_moves ?? [])]) add(m, true);
     for (const m of [

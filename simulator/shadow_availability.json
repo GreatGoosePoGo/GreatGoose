@@ -27,9 +27,19 @@
   "supplemental_releases": [
     {
       "release_date": "2026-10-02",
-      "verified_utc": "2026-11-05",
-      "form_ids": ["ZEKROM"],
-      "source": "https://pokemongo.com/news/harvest-festival-tgr-2026"
+      "verified_utc": "2026-12-19",
+      "form_ids": [
+        "FOMANTIS",
+        "GOLISOPOD",
+        "LURANTIS",
+        "PALOSSAND",
+        "PANCHAM",
+        "PANGORO",
+        "SANDYGAST",
+        "WIMPOD",
+        "ZEKROM"
+      ],
+      "source": "https://bulbapedia.bulbagarden.net/wiki/List_of_Shadow_Pok%C3%A9mon_(GO)"
     }
   ],
   "meaning": "Exact catalog forms obtainable as Shadows at least once on or before the cutoff date or listed in supplemental_releases, including forms obtainable by evolving a released Shadow Pokémon. This does not mean the form is obtainable in the current rotation.",
@@ -39,9 +49,9 @@
     "Regional forms remain distinct. The default Giratina and Forces of Nature artwork maps to Altered Forme and Incarnate Forme respectively.",
     "Future-announced releases are excluded until their release date."
   ],
-  "source_species_released": 459,
-  "mapped_species": 459,
-  "mapped_form_ids": 478,
+  "source_species_released": 467,
+  "mapped_species": 467,
+  "mapped_form_ids": 486,
   "unavailable_in_local_catalog": [],
   "form_ids": [
     "ABOMASNOW",
@@ -177,6 +187,7 @@
     "FLETCHINDER",
     "FLETCHLING",
     "FLYGON",
+    "FOMANTIS",
     "FOONGUS",
     "FORRETRESS",
     "FRAXURE",
@@ -207,6 +218,7 @@
     "GOLEM",
     "GOLEM_ALOLA",
     "GOLETT",
+    "GOLISOPOD",
     "GOLURK",
     "GOTHITA",
     "GOTHITELLE",
@@ -276,6 +288,7 @@
     "LITWICK",
     "LOUDRED",
     "LUGIA",
+    "LURANTIS",
     "LUXIO",
     "LUXRAY",
     "MACHAMP",
@@ -337,6 +350,9 @@
     "ONIX",
     "OSHAWOTT",
     "PALKIA",
+    "PALOSSAND",
+    "PANCHAM",
+    "PANGORO",
     "PATRAT",
     "PERSIAN",
     "PHANPY",
@@ -397,6 +413,7 @@
     "SANDSHREW_ALOLA",
     "SANDSLASH",
     "SANDSLASH_ALOLA",
+    "SANDYGAST",
     "SAWK",
     "SCEPTILE",
     "SCIZOR",
@@ -512,6 +529,7 @@
     "WHIRLIPEDE",
     "WHISCASH",
     "WHISMUR",
+    "WIMPOD",
     "WOBBUFFET",
     "WOOPER",
     "XATU",

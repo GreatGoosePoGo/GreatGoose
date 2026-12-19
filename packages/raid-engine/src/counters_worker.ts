@@ -59,7 +59,7 @@ function counterData(): Promise<CounterData> {
 self.onmessage = async (event: MessageEvent) => {
     const {
         id, mode, bossFormId, raidDifficulty, includeMegas, includeShadows,
-        includeLegendaries, megaLevel, level, friendshipMultiplier, weather,
+        includeLegendaries, includeUnreleased, megaLevel, level, friendshipMultiplier, weather,
         dodgeStrategy, playerStrategy, excludeLegacy,
         partyPowerPlayers, rejoinTime, battleTime,
         trialsPerBossMoveset, prefilterLimit,
@@ -68,7 +68,7 @@ self.onmessage = async (event: MessageEvent) => {
     try {
         const {catalog, shadowFormIds, legendaryDexNumbers} = await counterData();
         if (mode === 'catalog') {
-            self.postMessage({id, result: {bosses: raidBossCatalog(catalog)}});
+            self.postMessage({id, result: {bosses: raidBossCatalog(catalog, Boolean(includeUnreleased))}});
             return;
         }
         const resolvedRejoinTime = rejoinTime ?? DEFAULT_COUNTER_REJOIN_INPUT;
@@ -83,6 +83,7 @@ self.onmessage = async (event: MessageEvent) => {
                 raidDifficulty,
                 includeMegas: includeMegas !== false,
                 includeShadows: Boolean(includeShadows),
+                includeUnreleased: Boolean(includeUnreleased),
                 includeLegendaries: includeLegendaries !== false,
                 megaLevel,
                 level,

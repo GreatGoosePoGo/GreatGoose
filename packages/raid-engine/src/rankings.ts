@@ -1,5 +1,5 @@
 import type {CalculatorEntry, CalculatorMove} from './types.js';
-import {isPlayerMoveAvailable} from './move_availability.js';
+import {isFormReleased, isMoveReleased, isPlayerMoveAvailable} from './move_availability.js';
 import {
     PARTY_POWER_PLAYERS, partyPowerThreshold, type PartyPowerPlayers,
 } from './party_power.js';
@@ -25,9 +25,8 @@ export const RANKING_LEVELS = [20, 25, 30, 35, 40, 45, 50] as const;
 export type RankingLevel = typeof RANKING_LEVELS[number];
 
 /**
- * Mega forms whose Super Max eligibility and additional charged move are
- * released or announced as of 2026-09-24. Keeping this form-specific avoids
- * granting future "+" moves before their details are known.
+ * Mega forms with released or announced Super Max eligibility and a known
+ * additional charged move. The catalog can specify a future release date.
  */
 export const RELEASED_MEGA_PLUS_FORM_IDS: ReadonlySet<string> = new Set([
     'BEEDRILL_MEGA',
@@ -46,6 +45,9 @@ export const RELEASED_MEGA_PLUS_FORM_IDS: ReadonlySet<string> = new Set([
     'MALAMAR_MEGA',
     'FALINKS_MEGA',
     'MANECTRIC_MEGA',
+    'SABLEYE_MEGA',
+    'GLALIE_MEGA',
+    'FROSLASS_MEGA',
 ]);
 
 export interface RankingSettings {
@@ -58,6 +60,7 @@ export interface RankingSettings {
     relobbySeconds?: number;
     includeMegas?: boolean;
     includeShadows?: boolean;
+    includeUnreleased?: boolean;
     includeLegendaries?: boolean;
     excludeLegacy?: boolean;
     splitLegacy?: boolean;
@@ -273,24 +276,25 @@ function uniqueMoves(moves: CalculatorMove[]): CalculatorMove[] {
     return [...result.values()];
 }
 
-function playerFastMoves(entry: CalculatorEntry, shadow = false, excludeLegacy = false): CalculatorMove[] {
+function playerFastMoves(entry: CalculatorEntry, shadow: boolean, excludeLegacy: boolean, includeUnreleased: boolean): CalculatorMove[] {
     return uniqueMoves([
         ...entry.fast_moves,
         ...(entry.exclusive_fast_moves ?? []),
-    ]).filter(move => isPlayerMoveAvailable(move, {shadow, excludeLegacy}));
+    ]).filter(move => isPlayerMoveAvailable(move, {shadow, excludeLegacy, includeUnreleased}));
 }
 
-function playerChargedMoves(entry: CalculatorEntry, shadow = false, excludeLegacy = false): CalculatorMove[] {
+function playerChargedMoves(entry: CalculatorEntry, shadow: boolean, excludeLegacy: boolean, includeUnreleased: boolean): CalculatorMove[] {
     return uniqueMoves([
         ...entry.charged_moves,
         ...(entry.exclusive_charged_moves ?? []),
         ...(RELEASED_MEGA_PLUS_FORM_IDS.has(entry.form_id)
             ? entry.mega_charged_moves ?? [] : []),
-    ]).filter(move => isPlayerMoveAvailable(move, {shadow, excludeLegacy}));
+    ]).filter(move => isPlayerMoveAvailable(move, {shadow, excludeLegacy, includeUnreleased}));
 }
 
-function effectiveStats(entry: CalculatorEntry, level: RankingLevel, megaLevel: MegaLevel): EffectiveStats {
+function effectiveStats(entry: CalculatorEntry, level: RankingLevel, megaLevel: MegaLevel, includeUnreleased: boolean): EffectiveStats {
     const cpm = megaLevel === 4 && RELEASED_MEGA_PLUS_FORM_IDS.has(entry.form_id)
+        && (includeUnreleased || entry.mega_charged_moves?.some(isMoveReleased))
         ? SUPER_MAX_CPM_BY_LEVEL[level] : CPM_BY_LEVEL[level];
     return {
         attack: (entry.stats.attack + ATTACK_IV) * cpm,
@@ -701,7 +705,8 @@ export function calculatePokemonMovesets(
     shadowFormIds: ReadonlySet<string> = new Set<string>(),
     legendaryDexNumbers: ReadonlySet<number> = new Set<number>(),
 ): RankingResult {
-    const entry = catalog.find(entry => entry.form_id === selection.formId && entry.released);
+    const entry = catalog.find(entry => entry.form_id === selection.formId
+        && (settings.includeUnreleased || isFormReleased(entry)));
     if (!entry) throw new Error('This Pokémon form is unavailable.');
     if (selection.shadow && !shadowFormIds.has(selection.formId)) {
         throw new Error('This Shadow form is unavailable.');
@@ -757,6 +762,7 @@ function calculateRows(
     const bossAttackCoefficient = BOSS_ATTACK_COEFFICIENTS[bossAttack];
     const includeMegas = settings.includeMegas !== false;
     const includeShadows = Boolean(settings.includeShadows);
+    const includeUnreleased = Boolean(settings.includeUnreleased);
     const includeLegendaries = settings.includeLegendaries !== false;
     const excludeLegacy = Boolean(settings.excludeLegacy);
     const splitLegacy = Boolean(settings.splitLegacy);
@@ -768,7 +774,7 @@ function calculateRows(
 
     for (const entry of catalog) {
         if (!entry?.stats || !Array.isArray(entry.fast_moves) || !Array.isArray(entry.charged_moves)) continue;
-        if (entry.released !== true) continue;
+        if (!includeUnreleased && !isFormReleased(entry)) continue;
         if (INTERNAL_SHADOW_FORM_IDS.has(entry.form_id)) continue;
         const mega = isMegaOrPrimal(entry);
         const legendary = legendaryDexNumbers.has(entry.dex_number);
@@ -776,13 +782,13 @@ function calculateRows(
         if (!includeLegendaries && legendary) continue;
         const shadowStates = selection ? [selection.shadow] : includeShadows && shadowFormIds.has(entry.form_id)
             ? [false, true] : [false];
-        const stats = effectiveStats(entry, level, megaLevel);
+        const stats = effectiveStats(entry, level, megaLevel, includeUnreleased);
         const typedBossAttackCoefficient = bossAttackCoefficient
             * bossMoveEffectiveness(bossMoveType, entry.types);
         for (const shadow of shadowStates) {
-            const chargedMoves = playerChargedMoves(entry, shadow, excludeLegacy)
+            const chargedMoves = playerChargedMoves(entry, shadow, excludeLegacy, includeUnreleased)
                 .filter(move => (selection || mode === 'anti' || normalizeType(move.type) === attackType) && move.energy < 0);
-            const fastMoves = playerFastMoves(entry, shadow, excludeLegacy)
+            const fastMoves = playerFastMoves(entry, shadow, excludeLegacy, includeUnreleased)
                 .filter(move => move.energy > 0)
                 .flatMap(move => selection && move.id === 'HIDDEN_POWER_FAST'
                     // An explicit type must bypass the ranking's ideal Hidden Power type selection.

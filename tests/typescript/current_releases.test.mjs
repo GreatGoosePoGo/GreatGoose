@@ -7,7 +7,7 @@ import {publicCatalog, battle_config, run_simulations} from '../../build/website
 import {withCurrentCatalogOverrides} from '../../build/catalog_overrides.js';
 import {createAutomaticRaidEngine} from '../../build/raid_engine_factory.js';
 import {buildStrategyPlayback} from '../../build/strategy_playback.js';
-import {calculateRankings} from '../../build/rankings.js';
+import {calculateRankings, calculatePokemonMovesets} from '../../build/rankings.js';
 import {counterCandidate, raidBossCatalog} from '../../build/raid_counters.js';
 
 const raw = JSON.parse(readFileSync(new URL('../../simulator/calculator_data.json', import.meta.url)));
@@ -20,6 +20,42 @@ const request = {
   raid_difficulty: 'Tier 3', random_seed: '42',
   team: [{name: 'CLEFABLE_MEGA', fast_move: 'Fairy Wind', charged_move: 'Moonblast+', level: 50}],
 };
+
+test('announced December and January raid content is optional until each local launch', (t) => {
+  let now = Date.parse('2026-12-19T15:00:00');
+  t.mock.method(Date, 'now', () => now);
+  const movesets = (formId, attackType, includeUnreleased = false) =>
+    calculatePokemonMovesets(catalog, {attackType, includeUnreleased}, {formId}).rows;
+  const hasMove = (formId, type, name, preview) =>
+    movesets(formId, type, preview).some(row => row.chargedMove === name);
+  const froslass = 'FROSLASS_MEGA';
+  const ice = 'ice';
+  const glalie = 'GLALIE_MEGA';
+  assert(!hasMove(glalie, ice, 'Ice Beam+'));
+  assert(hasMove(glalie, ice, 'Ice Beam+', true));
+  assert(hasMove('SABLEYE_MEGA', 'ghost', 'Night Shade+'));
+  assert.throws(() => movesets(froslass, ice), /unavailable/);
+  assert(hasMove(froslass, ice, 'Weather Ball (Ice)+', true));
+  assert(!raidBossCatalog(catalog).some(boss => boss.formId === froslass));
+  assert(raidBossCatalog(catalog, true).find(boss => boss.formId === froslass).unreleased);
+  const raidGlalie = publicCatalog(raw).find(entry => entry.form_id === glalie);
+  assert(raidGlalie.unreleased_moves.includes('Ice Beam+'));
+
+  now = Date.parse('2026-12-22T10:00:00');
+  assert(hasMove(glalie, ice, 'Ice Beam+'));
+  now = Date.parse('2027-01-09T14:00:00');
+  assert(hasMove(froslass, ice, 'Weather Ball (Ice)+'));
+  assert(raidBossCatalog(catalog).some(boss => boss.formId === froslass));
+  for (const [form, name] of [['ARMAROUGE', 'Armor Cannon'], ['CERULEDGE', 'Bitter Blade']]) {
+    now = Date.parse('2027-01-16T13:59:59');
+    assert(!hasMove(form, 'fire', name));
+    assert(hasMove(form, 'fire', name, true));
+    now = Date.parse('2027-01-16T14:00:00');
+    assert(hasMove(form, 'fire', name));
+  }
+  assert.throws(() => movesets('DRAMPA_MEGA', 'dragon'), /unavailable/);
+  assert(movesets('DRAMPA_MEGA', 'dragon', true).length);
+});
 
 test('Mega Clefable exposes its own stats and exclusive plus move without duplicate forms', () => {
   const mega = catalog.find(e => e.form_id === 'CLEFABLE_MEGA');

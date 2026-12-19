@@ -2,7 +2,7 @@
 import { createAutomaticRaidEngine } from './raid_engine_factory.js';
 import { parseAdventureEffectBoostPercent } from './super_mega_raid_simulator.js';
 import { parseSeed } from './compatibility.js';
-import {isPlayerMoveAvailable} from './move_availability.js';
+import {isFormReleased, isMoveReleased, isPlayerMoveAvailable} from './move_availability.js';
 import {DEFAULT_RAID_REJOIN_INPUT, parseRejoinTimeInput} from './rejoin_time.js';
 import {defaultBattleTimeForDifficulty, parseBattleTimeLimit} from './battle_time.js';
 import {withCurrentCatalogOverrides} from './catalog_overrides.js';
@@ -11,10 +11,12 @@ export function publicCatalog(catalog: CalculatorEntry[]) {
     return withCurrentCatalogOverrides(catalog).map(entry => {
         const fast = [...entry.fast_moves, ...(entry.exclusive_fast_moves || [])];
         const charged = [...entry.charged_moves, ...(entry.exclusive_charged_moves || []), ...(entry.mega_charged_moves || [])];
-        const shadowFast = fast.filter(move => isPlayerMoveAvailable(move, {shadow: true}));
-        const shadowCharged = charged.filter(move => isPlayerMoveAvailable(move, {shadow: true}));
+        const shadowFast = fast.filter(move => isPlayerMoveAvailable(move, {shadow: true, includeUnreleased: true}));
+        const shadowCharged = charged.filter(move => isPlayerMoveAvailable(move, {shadow: true, includeUnreleased: true}));
         return {
             form_id: entry.form_id, dex_number: entry.dex_number, name: entry.name, types: entry.types,
+            unreleased: !isFormReleased(entry),
+            unreleased_moves: [...fast, ...charged].filter(move => !isMoveReleased(move)).map(move => move.name),
             fast_moves: fast.map(m => m.name), charged_moves: charged.map(m => m.name),
             shadow_fast_moves: shadowFast.map(m => m.name),
             shadow_charged_moves: shadowCharged.map(m => m.name),

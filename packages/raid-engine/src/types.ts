@@ -62,6 +62,8 @@ export interface CalculatorMove {
     duration_ms: number;
     type: string;
     elite?: boolean;
+    /** First availability in the player's local time. */
+    available_from?: string;
     /** One-off distribution that cannot be recreated with an Elite TM. */
     glitch_legacy?: boolean;
     /** Explicitly false when this move has never been obtainable on a Shadow. */
@@ -75,6 +77,8 @@ export interface CalculatorEntry {
     dex_number: number;
     /** Current Pokémon GO release status from the pinned DialgaDex snapshot. */
     released: boolean;
+    /** Announced debut in the player's local time. */
+    available_from?: string;
     types: string[];
     stats: {
         attack: number;

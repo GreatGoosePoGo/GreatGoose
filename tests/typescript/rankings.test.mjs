@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Worker} from 'node:worker_threads';
 import {once} from 'node:events';
+import {isFormReleased} from '../../build/move_availability.js';
 import {
   calculateRankings,
   RANKING_LEVELS,
@@ -22,7 +23,7 @@ test('catalog release status is complete and rankings exclude unreleased forms',
   assert.equal(catalog.find(entry => entry.form_id === 'PHIONE').released, false);
 
   const result = calculateRankings(catalog, {attackType: 'water'});
-  assert(result.rows.every(row => catalog.find(entry => entry.form_id === row.formId)?.released));
+  assert(result.rows.every(row => isFormReleased(catalog.find(entry => entry.form_id === row.formId))));
 });
 
 test('Twilight Trails raid stats and move availability are current', () => {
@@ -151,10 +152,12 @@ test('Party Power, party size, and relobby time affect general ranking metrics',
   assert(quickRelobby.rows.every(row => Math.abs(row.effectiveDps - row.idealDps) < 1e-9));
 });
 
-test('released Mega plus moves scale with Mega Level and Super Max stats', () => {
-  assert.equal(RELEASED_MEGA_PLUS_FORM_IDS.size, 16);
-  for (const formId of ['BEEDRILL_MEGA', 'HOUNDOOM_MEGA', 'DELPHOX_MEGA', 'MEWTWO_MEGA_X', 'MANECTRIC_MEGA']) {
-    assert(RELEASED_MEGA_PLUS_FORM_IDS.has(formId), `Missing released Super Max form ${formId}`);
+test('Mega plus moves scale with Mega Level and Super Max stats', () => {
+  for (const formId of [
+    'BEEDRILL_MEGA', 'HOUNDOOM_MEGA', 'DELPHOX_MEGA', 'MEWTWO_MEGA_X', 'MANECTRIC_MEGA',
+    'SABLEYE_MEGA', 'GLALIE_MEGA', 'FROSLASS_MEGA',
+  ]) {
+    assert(RELEASED_MEGA_PLUS_FORM_IDS.has(formId), `Missing Super Max form ${formId}`);
   }
   assert(!RELEASED_MEGA_PLUS_FORM_IDS.has('STARAPTOR_MEGA'));
 
@@ -242,8 +245,8 @@ test('boss move type applies defensive type effectiveness only to incoming metri
 test('released Shadows are ranked separately with both damage modifiers', () => {
   assert.equal(shadowFormIds.size, shadowAvailability.mapped_form_ids);
   assert.equal(shadowAvailability.released_through, '2026-09-08');
-  assert.equal(shadowAvailability.source_species_released, 459);
-  assert.equal(shadowAvailability.mapped_species, 459);
+  assert.equal(shadowAvailability.source_species_released, 467);
+  assert.equal(shadowAvailability.mapped_species, 467);
   assert(shadowFormIds.has('MAMOSWINE'));
   assert(shadowFormIds.has('DIALGA'));
   assert(shadowFormIds.has('PALKIA'));
@@ -255,6 +258,7 @@ test('released Shadows are ranked separately with both damage modifiers', () => 
     'SEEL', 'DEWGONG', 'HOOTHOOT', 'NOCTOWL',
     'AXEW', 'FRAXURE', 'HAXORUS', 'NOIBAT', 'NOIVERN',
     'ROOKIDEE', 'CORVISQUIRE', 'CORVIKNIGHT',
+    'FOMANTIS', 'LURANTIS', 'WIMPOD', 'GOLISOPOD', 'SANDYGAST', 'PALOSSAND', 'PANCHAM', 'PANGORO',
   ]) assert(shadowFormIds.has(released), `Missing released Shadow ${released}`);
   for (const invalid of [
     'FARFETCHD', 'KANGASKHAN', 'MR_MIME', 'STUNFISK',
@@ -268,7 +272,6 @@ test('released Shadows are ranked separately with both damage modifiers', () => 
   assert(shadowFormIds.has('WEEZING_GALARIAN'));
   assert(shadowFormIds.has('ZIGZAGOON_GALARIAN'));
   assert(shadowFormIds.has('LINOONE_GALARIAN'));
-  assert(!shadowFormIds.has('WIMPOD'));
   assert(shadowFormIds.has('ZEKROM'));
   const catalogIds = new Set(catalog.map(entry => entry.form_id));
   for (const formId of shadowFormIds) assert(catalogIds.has(formId), `Missing Shadow catalog form ${formId}`);

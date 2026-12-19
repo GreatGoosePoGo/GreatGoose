@@ -29,6 +29,7 @@
   let includeLegendaries = initialFlag("legendaries");
   let excludeLegacy = new URL(location.href).searchParams.get("excludeLegacy") === "1";
   let splitLegacy = new URL(location.href).searchParams.get("splitLegacy") === "1";
+  let includeUnreleased = new URL(location.href).searchParams.get("unreleased") === "1";
   let bossAttack = initialBossAttack();
   let bossMoveType = initialBossMoveType();
   let megaLevel = initialMegaLevel();
@@ -56,6 +57,7 @@
     legendaries: document.querySelector("#include-legendaries"),
     excludeLegacy: document.querySelector("#exclude-legacy"),
     splitLegacy: document.querySelector("#split-legacy"),
+    unreleased: document.querySelector("#include-unreleased"),
     bossAttack: document.querySelector("#boss-attack"),
     bossMoveType: document.querySelector("#boss-move-type"),
     megaLevel: document.querySelector("#mega-level"),
@@ -192,6 +194,8 @@
     url.searchParams.set("legendaries", includeLegendaries ? "1" : "0");
     url.searchParams.set("excludeLegacy", excludeLegacy ? "1" : "0");
     url.searchParams.set("splitLegacy", splitLegacy ? "1" : "0");
+    if (includeUnreleased) url.searchParams.set("unreleased", "1");
+    else url.searchParams.delete("unreleased");
     url.searchParams.set("boss", bossAttack);
     url.searchParams.set("bossType", bossMoveType);
     url.searchParams.set("megaLevel", String(megaLevel));
@@ -246,7 +250,7 @@
 
   function cacheKey(type) {
     return [rankingMode, type, rankingMode === "anti" ? secondaryType : null, includeMegas, includeShadows, includeLegendaries, excludeLegacy, splitLegacy,
-      bossAttack, bossMoveType, megaLevel, level, partyPowerPlayers, partySize, relobbySeconds]
+      includeUnreleased, bossAttack, bossMoveType, megaLevel, level, partyPowerPlayers, partySize, relobbySeconds]
       .map(value => typeof value === "boolean" ? Number(value) : value)
       .join(":");
   }
@@ -264,6 +268,7 @@
         mode: rankingMode,
         includeMegas,
         includeShadows,
+        includeUnreleased,
         includeLegendaries,
         excludeLegacy,
         splitLegacy,
@@ -607,6 +612,7 @@
     [elements.legendaries, () => includeLegendaries, value => { includeLegendaries = value; }],
     [elements.excludeLegacy, () => excludeLegacy, value => { excludeLegacy = value; }],
     [elements.splitLegacy, () => splitLegacy, value => { splitLegacy = value; }],
+    [elements.unreleased, () => includeUnreleased, value => { includeUnreleased = value; }],
   ];
   for (const [button, read, write] of filters) {
     button.setAttribute("aria-pressed", String(read()));

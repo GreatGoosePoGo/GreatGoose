@@ -31,7 +31,7 @@
       "source_repository": "https://github.com/mgrann03/pokemon-resources",
       "source_commit": "71e6177fcb4764baf30dde79da0eb68b1faaf2fb",
       "source_file": "pogo_pkm.json",
-      "notes": "Each calculator form is matched by Pokédex number, typing, and base stats, then by form identifier where release states differ. General rankings and raid counters hard-exclude forms marked unreleased."
+      "notes": "Each calculator form is matched by Pokédex number, typing, and base stats, then by form identifier where release states differ."
     },
     "mega_plus_release_snapshot": {
       "released_through": "2026-09-08",
@@ -60,7 +60,19 @@
       "effective_local_date": "2026-12-01",
       "official_source": "https://pokemongo.com/en/news/tropical-paradise-2026",
       "move_stat_source": "https://www.dittobase.com/pokemon-go/moves/soak",
-      "notes": "Pyukumuku is released with Soak (6 power, 18 energy, 1 second). Mega Slowbro has the announced Chilling Water+ power; its energy cost of 100 and 3.5-second duration are provisional until verified."
+      "notes": "Pyukumuku is released with Soak (6 power, 18 energy, 1 second). Mega Slowbro's Chilling Water+ costs 100 energy and lasts 3.5 seconds, as confirmed in the December Game Master."
+    },
+    "december_catalog_audit": {
+      "audited_through": "2026-12-19",
+      "game_master_repository": "https://github.com/alexelgt/game_masters",
+      "game_master_commit": "2e812455a415dea38df7927fc554de5ac4277d47",
+      "official_sources": [
+        "https://pokemongo.com/en/news/halloween-part-2-2026",
+        "https://pokemongo.com/en/news/winter-holiday-2026",
+        "https://pokemongo.com/en/news/froslass-super-mega-raid-day-2027",
+        "https://pokemongo.com/en/news/communityday-january-2027-charcadet"
+      ],
+      "notes": "Announced dates are local launch times. Ice Beam+ has a confirmed base power of 170; its 100 energy cost and 3.5-second duration are provisional. Mega Drampa has no dated launch or announced + move in this snapshot."
     }
   },
   "typescript_sha256": {
