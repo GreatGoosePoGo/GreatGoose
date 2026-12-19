@@ -28,10 +28,14 @@ if (files.some(path => extname(path) === '.py'))
 const homeIndex = await readFile(join(root, 'index.html'), 'utf8');
 if (!homeIndex.includes('href="raids/"')
     || !homeIndex.includes('href="counters/"')
+    || !homeIndex.includes('href="moves/"')
     || !homeIndex.includes('href="rankings/"'))
-  throw new Error('The home page must link to all three path-based applications.');
+  throw new Error('The home page must link to all four path-based applications.');
 await stat(join(countersRoot, 'index.html'));
 await stat(join(rankingsRoot, 'index.html'));
+const movePage = await readFile(join(root,'moves','index.html'), 'utf8');
+if (!movePage.includes('id="catalog"') || !movePage.includes('HYDRO_CANNON') || !movePage.includes('VINE_WHIP_FAST'))
+  throw new Error('Move Explorer catalog is incomplete.');
 
 const index = await readFile(join(raidsRoot, 'index.html'), 'utf8');
 for (const id of ['players', 'add-player', 'clone-player']) {

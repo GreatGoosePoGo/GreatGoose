@@ -320,5 +320,6 @@ html[data-ranking-mode="anti"] .warning-mark { color: #241900; background: #e6b8
   .select-controls { width: 100%; flex-wrap: wrap; }
   .ranking-tools { align-items: flex-start; flex-direction: column; }
   .summary { text-align: left; }
-  .site-header { align-items: flex-start; }
+  .site-header { align-items: flex-start; flex-wrap: wrap; }
+  nav { flex-wrap: wrap; gap: .8rem; }
 }

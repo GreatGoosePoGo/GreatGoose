@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PvE Move Explorer | Great Goose Pokémon GO</title>
+<meta name="description" content="Compare Pokémon GO raid moves on an interactive DPS map. Pick a partner move to see how the rankings change.">
+<style>/* styles */</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="../"><img src="../great-goose-logo.png" alt="">Great Goose <span>Pokémon GO</span></a>
+  <nav aria-label="Great Goose tools"><a href="../raids/">Raids</a><a href="../counters/">Counters</a><a href="../rankings/">Rankings</a><a href="./" aria-current="page">Moves</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <h1>PvE Move Explorer</h1>
+    <div class="actions"><button class="quiet" id="help"><i data-icon="help"></i>How it works</button><button id="share"><i data-icon="link"></i>Copy link</button></div>
+  </div>
+  <div class="toolbar">
+    <div class="switch" role="group" aria-label="Move category">
+      <button id="fast" aria-pressed="true"><i data-icon="bolt"></i>Fast moves</button>
+      <button id="charged" aria-pressed="false"><i data-icon="burst"></i>Charged moves</button>
+    </div>
+    <div class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search moves" aria-label="Search moves"></div>
+    <select id="type" aria-label="Move type"><option value="">All types</option></select>
+    <button id="filters" aria-label="Filters" aria-expanded="false" aria-controls="options"><i data-icon="filter"></i>Filters<span id="badge"></span></button>
+    <button class="quiet" id="reset" title="Reset all settings" aria-label="Reset all settings"><i data-icon="reset"></i></button>
+  </div>
+  <section id="options" class="card" hidden>
+    <label>Pokémon<input type="search" id="species" list="pokemon" placeholder="All Pokémon"><datalist id="pokemon"></datalist></label>
+    <label id="costLabel">Energy cost<select id="cost"><option value="">Any cost</option><option>33</option><option>50</option><option>100</option></select></label>
+    <label id="gainLabel">Energy gain<select id="gain"><option value="">Any gain</option></select></label>
+    <label>Quality<select id="quality"><option value="">All tiers</option><option value="min">Minimum tier</option><option value="exact">Exact tier</option><option value="cycle">Minimum cycle DPS</option></select></label>
+    <label id="thresholdLabel" hidden><span id="minLabel">Tier</span><input id="threshold" value="0" type="number" step="0.5"></label>
+    <label>Mega+ moves<select id="mega"><option value="0">Exclude</option><option value="-1">All four levels</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option></select></label>
+    <label><input id="unreleased" type="checkbox"> Include unreleased Pokémon</label>
+    <label><input id="only" type="checkbox"> Pareto frontier only</label>
+  </section>
+  <div class="work">
+    <section class="card map">
+      <div class="maphead">
+        <div><h2 id="mapTitle">Fast move map</h2><span id="count"></span></div>
+        <div class="tools">
+          <button id="display" aria-label="Display" aria-expanded="false"><i data-icon="layers"></i>Display<i data-icon="down"></i></button>
+          <div class="menu" id="layers" hidden>
+            <label><input type="checkbox" id="names" checked>Move labels</label>
+            <label><input type="checkbox" id="lines" checked>Contour lines</label>
+            <label><input type="checkbox" id="frontier">Pareto frontier</label>
+            <label><input type="checkbox" id="tiers">Colour points by tier</label>
+          </div>
+          <span id="zoomLabel">1×</span><button id="minus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+          <button id="fit" aria-label="Reset zoom" title="Reset zoom"><i data-icon="fit"></i></button>
+        </div>
+      </div>
+      <div class="contourBar">
+        <label>Contours<select id="field"><option value="cycle">Cycle DPS</option><option value="tier">Tier score</option></select></label>
+        <label><input type="checkbox" id="track">Trace move</label>
+        <label><input type="checkbox" id="vector">Gradient</label>
+        <button id="editLevels" aria-expanded="false" aria-controls="levelOptions">Custom lines</button>
+      </div>
+      <div id="levelOptions" hidden>
+        <label>Cycle DPS<input id="cycleLevels" placeholder="18, 20, 22.5" maxlength="100"></label>
+        <label>Tier score<input id="tierLevels" placeholder="−2, 0, 3" maxlength="100"></label>
+        <button id="clearLevels">Clear</button>
+        <small>Separate levels with commas. Both sets stay visible when you switch modes.</small>
+        <small id="levelError" role="alert" hidden>Use up to eight numbers per field. Cycle DPS must be positive.</small>
+      </div>
+      <div id="plot"><canvas aria-hidden="true"></canvas><svg id="chart" role="group" aria-label="Move positions and cycle DPS contours"></svg><div id="tip" hidden></div></div>
+      <div class="legend"><b id="scaleTitle">Cycle DPS</b><span id="low"></span><div id="ramp"></div><span id="high"></span><span id="baseLabel" class="baseline">20 DPS baseline</span><label class="scaleToggle" title="Adapt colour range and contour spacing as you zoom"><input type="checkbox" id="autoScale">Fit scale to zoom</label></div>
+      <div id="readout" hidden></div>
+      <div id="barKey" hidden></div>
+      <div id="tierKey" hidden>Point tiers &nbsp; <b>● Below 0</b> &nbsp; <b>● Tier 0</b> &nbsp; <b>● Above 0</b></div>
+    </section>
+    <aside>
+      <section class="card ref">
+        <div class="between"><h2 id="referenceTitle">Reference charged move</h2><button class="icon" id="refHelp" aria-label="About reference moves"><i data-icon="help"></i></button></div>
+        <div class="picker">
+          <button id="ref" aria-expanded="false"><span id="refName"></span><i data-icon="down"></i></button>
+          <div id="refMenu" class="menu" hidden>
+            <input type="search" id="findRef" placeholder="Find a move" aria-label="Find a reference move">
+            <div id="refOptions"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <label>DPS<input id="dps" type="number" min="0" max="1000" step="any"></label>
+          <label><span id="rateLabel">DPE</span><input id="rate" type="number" min="0" max="100" step="any"></label>
+        </div>
+        <small id="refError" role="alert" hidden>Check the reference stats. DPS must be at most 1000 and the energy ratio must be between 0.001 and 100.</small>
+        <div id="tierSettings">
+          <div class="between">
+            <strong>Fast tiers</strong>
+            <label><input id="followRate" type="checkbox">Follow charged move</label>
+          </div>
+          <div class="exchange">
+            <span>1 EPS <span id="rateSign">=</span></span>
+            <input type="number" id="fixedRate" aria-label="DPS per EPS for fast move tiers" min="-100" max="100" step="any" value="0.8" inputmode="decimal">
+            <output id="autoRate" aria-label="DPS per EPS for fast move tiers" hidden></output>
+            <span>DPS</span>
+            <button type="button" class="icon" id="resetRate" title="Use fixed 0.8" aria-label="Reset fast tiers to fixed 0.8"><i data-icon="reset"></i></button>
+          </div>
+          <small id="rateError" role="alert" hidden>Enter a rate between −100 and 100. The last valid rate still applies.</small>
+        </div>
+      </section>
+      <section class="card details" id="details" aria-live="polite"></section>
+    </aside>
+  </div>
+  <section id="comparison" class="card" hidden></section>
+  <section class="card results">
+    <div class="between"><div class="resultTabs" role="group" aria-label="Table view"><button id="rankingTab" aria-pressed="true">Move rankings</button><button id="tierTab" aria-pressed="false">Tier list</button></div><span id="summary"></span></div>
+    <div id="tierBoard" hidden>
+      <div class="tierIntro"><span id="tierNote"></span>
+        <label id="boardMegaLabel">Mega+<select id="boardMega" aria-label="Mega+ levels in tier list"></select></label>
+      </div>
+      <div class="tierScroll"><table aria-label="Moves by tier"><tbody id="tierRows"></tbody></table></div>
+    </div>
+    <div class="scroll" id="rankBoard"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <footer>Great Goose · Pokémon GO PvE <button class="quiet" id="method">Calculation details</button></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="between guideHeading">
+  <h2 id="guideTitle">How it works</h2>
+  <button type="button" id="closeGuide" aria-label="Close" class="icon"><i data-icon="close"></i></button>
+ </div>
+ <p>Choose a reference move or edit its two stats. Every point pairs with that same move. The map shows theoretical combinations, even if no Pokémon learns both moves.</p>
+ <p>Click a point to see its moves. Add up to four to compare. Pinch over the graph, use a trackpad pinch or use + and − to zoom from 1× to 16×. Drag to pan. The corners button restores the full graph. Search keeps the original ranks within your filters.</p>
+ <h3>Colour scale</h3>
+ <p>Cool colours mark lower values and warm colours mark higher ones. Fit scale to zoom gradually adapts the colour range and contour spacing to the visible area. It keeps some margin around typical values, with a minimum span of 3 DPS or 4 tiers. At 1× the full scale returns. Leave it off for a consistent comparison across zoom levels.</p>
+ <h3>Cycle DPS</h3>
+ <p>Fast moves deal <b>x</b> damage and generate <b>y</b> energy per second. Charged moves deal <b>u</b> damage per second and <b>v</b> damage per energy.</p>
+ <p class="formula">D = u(x + yv) / (u + yv)</p>
+ <p>Contours connect equal cycle DPS. This model uses base power and continuous energy. It omits raid damage rounding, energy overflow, enemy attacks, type bonuses and Party Power.</p>
+ <h3>Contours and gradients</h3>
+ <p>Cycle DPS changes with your reference. The background and regular contours follow the selected mode. The dashed line marks 20 cycle DPS or tier zero. Hide regular lines in Display to isolate your own.</p>
+ <p>Trace move draws the exact level through the selected point. Gradient follows the chosen contour mode and shows the two partial derivatives in horizontal, vertical axis order. The arrow points toward higher values, perpendicular to the active contour on screen. It adjusts to the axis scales. The numbers give the derivatives in the original stat units. Tier gradients and curves use unrounded scores.</p>
+ <p>Use Custom lines for numeric levels. In a comparison you can trace either or both curves through each pinned move. Pinned overlays stay visible across searches and filters while the move is available. Solid blue lines represent cycle DPS and dashed purple lines represent tier scores.</p>
+ <h3>Fast move tiers</h3>
+ <p>The default fast move (12 DPS, 10 EPS) stays at tier zero. Set the value of 1 EPS in DPS to compare moves at a fixed rate r. The default is 0.8. Higher rates favour fast moves that generate more energy.</p>
+ <p class="formula">Fast tier = 10 × ((x − 12) + r(y − 10)) / y</p>
+ <p>Follow charged move calculates r = v(u − 12) / (u + 10v) at the default fast move. This makes tier zero match the cycle DPS of that pairing. Shadow Ball gives 0.8, Hydro Cannon about 0.943 and Dragon Ascent about 1.153. Calculations use the full rate. Uncheck to restore your fixed value.</p>
+ <h3>Charged move tiers</h3>
+ <p>Charged tiers always use Shadow Ball as tier zero. It adds (100 − 20 × 3) / 50 = 0.8 power per energy at the 20 DPS benchmark. For power P, time t in seconds and energy cost E, the score is</p>
+ <p class="formula">Charged tier = 10 × ((P − B − 20t) / E − 0.8)</p>
+ <p>B is 10 power for one-bar moves (100 energy) and zero otherwise. This subtracts one tier without changing cycle DPS or the plotted stats. One-bar moves use square markers. In a mixed view, the tier background uses the 33/50-energy scale. A traced line uses the move’s own cost. Filter to 100 energy for a one-bar background.</p>
+ <h3>Reading the tier list</h3>
+ <p>Both scores round to the nearest half tier, with ties rounded away from zero. The tier list follows the current filters. Choose All four levels under Mega+ to compare each powered-up version separately. Select any move to locate it on the graph.</p>
+ <p>Quality filters use the rounded tier or the full cycle DPS value. Positive tiers are better. Each step is 10 extra power per 100 energy.</p>
+ <h3>Filters and frontier</h3>
+ <p>The Pareto frontier contains moves for which no other filtered move equals or beats both plotted stats and improves at least one. It describes the stats, even for weak partners where more energy may reduce cycle DPS.</p>
+ <p>Pokémon filters apply to ranked moves and include exclusive moves. Hidden Power matches every eligible type. Transform and Struggle have no regular energy cycle and are excluded. Unreleased includes forms marked unreleased in the raid catalog.</p>
+</dialog>
+<div id="status" role="status" hidden></div>
+<script type="application/json" id="catalog"><!-- catalog --></script>
+<script type="module">/* scripts */</script>
+</body></html>
