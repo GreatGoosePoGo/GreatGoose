@@ -77,10 +77,26 @@ export function referenceExchangeRate(u: number, v: number) {
   return (v * (u - dps)) / (u + rate * v);
 }
 
+const SHADOW_BALL_ADJUSTED_POWER = 2 * (100 - BASE_DPS * 3);
+
+export function chargedCastCount(energy: number) {
+  return Math.round(100 / energy);
+}
+
+export function chargedTierPowerFactor(energy: number) {
+  return (energy * chargedCastCount(energy)) / 10;
+}
+
+// Convert a charged tier to the equivalent level on the 50-energy contour.
+export function chargedContourLevel(tier: number, energy: number, penalty: number) {
+  const baseline = SHADOW_BALL_ADJUSTED_POWER / 10;
+  return (tier + penalty + baseline) * (10 / chargedTierPowerFactor(energy)) - baseline;
+}
+
 // Horizontal and vertical axes are (EPS,DPS) or (DPS,DPE) respectively.
 // Keep the tier field continuous so a contour passes through its actual move.
-export function tierScore(fast: boolean, h: number, v: number, exchange = baseRate) {
-  if (!fast) return 10 * (v * (1 - BASE_DPS / h) - baseRate);
+export function tierScore(fast: boolean, h: number, v: number, exchange = baseRate, energy = 50) {
+  if (!fast) return chargedTierPowerFactor(energy) * v * (1 - BASE_DPS / h) - SHADOW_BALL_ADJUSTED_POWER / 10;
   const { dps, rate } = FAST_PRESETS.standard;
   return (10 * (v - dps + exchange * (h - rate))) / h;
 }
@@ -94,11 +110,15 @@ export function moveGradient(
   a: number,
   b: number,
   exchange = baseRate,
+  energy = 50,
 ) {
   if (mode === 'tier')
     return fast
       ? [(10 * (FAST_PRESETS.standard.dps + exchange * FAST_PRESETS.standard.rate - v)) / (h * h), 10 / h]
-      : [(10 * BASE_DPS * v) / (h * h), 10 * (1 - BASE_DPS / h)];
+      : [
+          (chargedTierPowerFactor(energy) * BASE_DPS * v) / (h * h),
+          chargedTierPowerFactor(energy) * (1 - BASE_DPS / h),
+        ];
   const den = fast ? a + h * b : h + b * v;
   return fast
     ? [(a * b * (a - v)) / (den * den), a / den]
@@ -144,7 +164,9 @@ export function moveStats(move: ExplorerMove, level: number) {
     rate = fast ? energy / time : power / energy;
   // The one-bar adjustment affects only grading, never actual power or DPS.
   const penalty = !fast && energy === 100 ? 1 : 0;
-  const score = tierScore(fast, fast ? rate : dps, fast ? dps : rate) - penalty;
+  const score = fast
+    ? tierScore(true, rate, dps)
+    : ((power - BASE_DPS * time) * chargedCastCount(energy) - SHADOW_BALL_ADJUSTED_POWER) / 10 - penalty;
   return {
     ...move,
     name,

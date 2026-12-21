@@ -70,19 +70,22 @@ function draw() {
     isTier = field === 'tier';
   $('scaleTitle').textContent = isTier ? 'Tier score' : 'Cycle DPS';
   $('baseLabel').textContent = isTier ? 'Tier 0' : '20 DPS baseline';
-  // A one-bar move has a score one tier below a multi-bar move with
-  // identical plotted stats. Subtract a constant, preserving the gradient.
-  const barOffset =
-    !fast && ($('cost').value === '100' || (shown.length > 0 && shown.every((m) => m.penalty))) ? 1 : 0;
+  const costFilter = Number($('cost').value);
+  const uniformCost = shown.length && shown.every((m) => m.energy === shown[0].energy) ? shown[0].energy : 0;
+  // A single field needs a fixed energy cost to convert DPE to power per cast.
+  const mapCost = fast ? 50 : costFilter || uniformCost || 50;
+  const barOffset = !fast && mapCost === 100 ? 1 : 0;
   const mixed = !fast && !barOffset && shown.some((m) => m.penalty);
-  $('barKey').hidden = fast || (!mixed && !barOffset);
-  $('barKey').textContent = barOffset
-    ? '■ One bar · −1 tier included' + (isTier ? ' in the map' : '')
-    : '■ One bar · −1 tier' +
-      (isTier ? ' relative to the 33/50-energy background' : '') +
-      '   ● Two or three bars';
+  $('barKey').hidden = fast || (!isTier && !mixed && !barOffset);
+  const costKey = isTier ? `Tier background uses ${mapCost} energy` : '';
+  const penaltyKey = mixed || barOffset ? '■ One bar · −1 tier' : '';
+  $('barKey').textContent = [costKey, penaltyKey].filter(Boolean).join(' · ');
   const D = (x, y) =>
-    isTier ? tierScore(fast, x, y, tierRate) - barOffset : fast ? cycleDps(y, x, a, b) : cycleDps(a, b, x, y);
+    isTier
+      ? tierScore(fast, x, y, tierRate, mapCost) - barOffset
+      : fast
+        ? cycleDps(y, x, a, b)
+        : cycleDps(a, b, x, y);
   const range = all.map((m) => (fast ? cycleDps(m.dps, m.rate, a, b) : cycleDps(a, b, m.dps, m.rate)));
   // Keep the default scale for ordinary rates. At extreme custom rates
   // expand it to include the move scores, independent of search and pan.
@@ -178,7 +181,8 @@ function draw() {
     vectors = new Map();
   function addCurve(mode, k, custom = false, move = null) {
     const label = k;
-    if (mode === 'tier') k += move ? move.penalty : barOffset;
+    if (mode === 'tier' && !fast)
+      k = chargedContourLevel(k, move?.energy ?? mapCost, move?.penalty ?? barOffset);
     const key = mode + ':' + k.toFixed(9);
     if (!curves.has(key) || custom) curves.set(key, { mode, k, label, custom, move });
   }
@@ -196,7 +200,7 @@ function draw() {
         addCurve(mode, k, true, m);
       }
     if (kinds.has('vector')) {
-      const g = moveGradient(field, fast, x, y, a, b, tierRate);
+      const g = moveGradient(field, fast, x, y, a, b, tierRate, m.energy);
       vectors.set(x + ',' + y, { x, y, g });
       details.push(`∇${isTier ? 'T' : 'D'} = (${g.map(short).join(', ')})`);
     }

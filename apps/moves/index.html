@@ -141,12 +141,12 @@
  <p class="formula">Fast tier = 10 × ((x − 12) + r(y − 10)) / y</p>
  <p>Follow charged move calculates r = v(u − 12) / (u + 10v) at the default fast move. This makes tier zero match the cycle DPS of that pairing. Shadow Ball gives 0.8, Hydro Cannon about 0.943 and Dragon Ascent about 1.153. Calculations use the full rate. Uncheck to restore your fixed value.</p>
  <h3>Charged move tiers</h3>
- <p>Charged tiers always use Shadow Ball as tier zero. It adds (100 − 20 × 3) / 50 = 0.8 power per energy at the 20 DPS benchmark. For power P, time t in seconds and energy cost E, the score is</p>
- <p class="formula">Charged tier = 10 × ((P − B − 20t) / E − 0.8)</p>
- <p>B is 10 power for one-bar moves (100 energy) and zero otherwise. This subtracts one tier without changing cycle DPS or the plotted stats. One-bar moves use square markers. In a mixed view, the tier background uses the 33/50-energy scale. A traced line uses the move’s own cost. Filter to 100 energy for a one-bar background.</p>
+ <p>Compare one cast of a one-bar move, two casts of a two-bar move, or three casts of a three-bar move. Multiply both power and duration by the number of casts. Subtract 10 power for every 0.5 seconds of total duration and an extra 10 power for one-bar moves.</p>
+ <p>Two Shadow Balls give 200 power in 6 seconds, or 80 adjusted power at tier zero. Three Brutal Swings give 195 power in 6 seconds and land exactly half a tier below Shadow Ball. Every 10 adjusted power above or below Shadow Ball is one tier. Three-bar grading assumes three casts. Cycle DPS uses the actual cost of 33 energy each.</p>
+ <p>One-bar moves use square markers. In a mixed view, the tier background uses the two-bar scale. Filter by energy cost to show that cost’s scale. When you trace a move, its line always uses its own energy cost.</p>
  <h3>Reading the tier list</h3>
- <p>Both scores round to the nearest half tier, with ties rounded away from zero. The tier list follows the current filters. Choose All four levels under Mega+ to compare each powered-up version separately. Select any move to locate it on the graph.</p>
- <p>Quality filters use the rounded tier or the full cycle DPS value. Positive tiers are better. Each step is 10 extra power per 100 energy.</p>
+ <p>The tier list rounds to the nearest half tier, with ties rounded away from zero. The graph shows raw scores, including fractions from Mega+ power values. The tier list follows the current filters. Choose All four levels under Mega+ to compare each powered-up version separately. Select any move to locate it on the graph.</p>
+ <p>Quality filters use the rounded tier or the full cycle DPS value. Positive tiers are better.</p>
  <h3>Filters and frontier</h3>
  <p>The Pareto frontier contains moves for which no other filtered move equals or beats both plotted stats and improves at least one. It describes the stats, even for weak partners where more energy may reduce cycle DPS.</p>
  <p>Pokémon filters apply to ranked moves and include exclusive moves. Hidden Power matches every eligible type. Transform and Struggle have no regular energy cycle and are excluded. Unreleased includes forms marked unreleased in the raid catalog.</p>

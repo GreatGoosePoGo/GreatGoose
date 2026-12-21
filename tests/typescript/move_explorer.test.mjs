@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   FAST_PRESETS,
+  chargedContourLevel,
   referenceExchangeRate,
   roundTier,
   moveVariants,
@@ -85,6 +86,11 @@ test('tier steps use the same half second conversion for all charge costs', () =
 
 test('Shadow Ball balances the default fast move at tier zero and 20 DPS', () => {
   const s = get('Shadow Ball');
+  assert.equal(get('Brutal Swing').score, -0.5);
+  // A 3.3-second animation does not fall on the half-second grid.
+  const dive = moveStats({ ...get('Brutal Swing'), power: 70, time: 3.3 }, 1);
+  assert.equal(dive.score, -6.8);
+  assert.equal(dive.tier, -7);
   assert.deepEqual([s.power, s.time, s.energy, s.tier], [100, 3, 50, 0]);
   const { standard: f, average: avg } = FAST_PRESETS;
   assert.deepEqual([f.dps, f.rate, avg.dps, avg.rate], [12, 10, 10.5, 11]);
@@ -98,10 +104,15 @@ test('both families of contours pass through every plotted move and gradients ma
       const [x, y] = m.fast ? [m.rate, m.dps] : [m.dps, m.rate];
       const [a, b] = m.fast ? [get('Shadow Ball').dps, 2] : [10.5, 11];
       const f = (h, v) =>
-        mode === 'tier' ? tierScore(m.fast, h, v) : m.fast ? cycleDps(v, h, a, b) : cycleDps(a, b, h, v);
-      const k = f(x, y);
+        mode === 'tier'
+          ? tierScore(m.fast, h, v, undefined, m.energy)
+          : m.fast
+            ? cycleDps(v, h, a, b)
+            : cycleDps(a, b, h, v);
+      const score = f(x, y);
+      const k = !m.fast && mode === 'tier' ? chargedContourLevel(score, m.energy, 0) : score;
       assert.ok(Math.abs(contourAt(mode, m.fast, k, m.fast ? x : y, a, b) - (m.fast ? y : x)) < 1e-7, m.name);
-      const [gx, gy] = moveGradient(mode, m.fast, x, y, a, b),
+      const [gx, gy] = moveGradient(mode, m.fast, x, y, a, b, undefined, m.energy),
         e = 1e-5;
       assert.ok(Math.abs(gx - (f(x + e, y) - f(x - e, y)) / (2 * e)) < 1e-6, m.name);
       assert.ok(Math.abs(gy - (f(x, y + e) - f(x, y - e)) / (2 * e)) < 1e-6, m.name);
@@ -144,14 +155,19 @@ test('gradient arrows are perpendicular to displayed contours and point uphill',
 test('one bar costs 10 grading power, never 10 battle power, before rounding', () => {
   for (const m of moves) {
     const penalty = !m.fast && m.energy === 100 ? 10 : 0;
-    const expected = 10 * ((m.power - penalty - 20 * m.time) / m.energy + (m.fast ? 0.8 : -0.8));
+    const casts = { 33: 3, 50: 2, 100: 1 }[m.energy];
+    const expected = m.fast
+      ? 10 * ((m.power - 20 * m.time) / m.energy + 0.8)
+      : (casts * (m.power - 20 * m.time) - penalty - 80) / 10;
     assert.ok(Math.abs(m.score - expected) < 1e-9, m.name);
     assert.equal(m.tier, roundTier(expected));
     assert.equal(m.dps, m.power / m.time);
     if (!m.fast) {
       assert.equal(m.rate, m.power / m.energy);
       assert.ok(
-        Math.abs(contourAt('tier', false, m.score + m.penalty, m.rate, 12, 10) - m.dps) < 1e-7,
+        Math.abs(
+          contourAt('tier', false, chargedContourLevel(m.score, m.energy, m.penalty), m.rate, 12, 10) - m.dps,
+        ) < 1e-7,
         m.name,
       );
     }
@@ -238,7 +254,8 @@ test('fast tier contours and gradients use the active rate, including zero and w
       const x = m.rate,
         y = m.dps,
         f = (h, v) => tierScore(true, h, v, r);
-      const k = f(x, y);
+      const score = f(x, y);
+      const k = !m.fast && mode === 'tier' ? chargedContourLevel(score, m.energy, 0) : score;
       assert.ok(Math.abs(contourAt('tier', true, k, x, 45, 1.8, r) - y) < 1e-9);
       const [gx, gy] = moveGradient('tier', true, x, y, 45, 1.8, r);
       const e = 1e-5;
