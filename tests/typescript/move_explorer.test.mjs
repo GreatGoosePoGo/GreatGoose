@@ -87,10 +87,8 @@ test('tier steps use the same half second conversion for all charge costs', () =
 test('Shadow Ball balances the default fast move at tier zero and 20 DPS', () => {
   const s = get('Shadow Ball');
   assert.equal(get('Brutal Swing').score, -0.5);
-  // A 3.3-second animation does not fall on the half-second grid.
-  const dive = moveStats({ ...get('Brutal Swing'), power: 70, time: 3.3 }, 1);
-  assert.equal(dive.score, -6.8);
-  assert.equal(dive.tier, -7);
+  const dive = get('Dive');
+  assert.deepEqual([dive.time, dive.dps, dive.score, dive.tier], [3.5, 20, -8, -8]);
   assert.deepEqual([s.power, s.time, s.energy, s.tier], [100, 3, 50, 0]);
   const { standard: f, average: avg } = FAST_PRESETS;
   assert.deepEqual([f.dps, f.rate, avg.dps, avg.rate], [12, 10, 10.5, 11]);
