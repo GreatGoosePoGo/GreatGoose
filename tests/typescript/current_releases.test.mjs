@@ -21,7 +21,7 @@ const request = {
   team: [{name: 'CLEFABLE_MEGA', fast_move: 'Fairy Wind', charged_move: 'Moonblast+', level: 50}],
 };
 
-test('announced December and January raid content is optional until each local launch', (t) => {
+test('Mega Froslass is available by default and dated moves unlock at their local launches', (t) => {
   let now = Date.parse('2026-12-19T15:00:00');
   t.mock.method(Date, 'now', () => now);
   const movesets = (formId, attackType, includeUnreleased = false) =>
@@ -34,18 +34,16 @@ test('announced December and January raid content is optional until each local l
   assert(!hasMove(glalie, ice, 'Ice Beam+'));
   assert(hasMove(glalie, ice, 'Ice Beam+', true));
   assert(hasMove('SABLEYE_MEGA', 'ghost', 'Night Shade+'));
-  assert.throws(() => movesets(froslass, ice), /unavailable/);
-  assert(hasMove(froslass, ice, 'Weather Ball (Ice)+', true));
-  assert(!raidBossCatalog(catalog).some(boss => boss.formId === froslass));
-  assert(raidBossCatalog(catalog, true).find(boss => boss.formId === froslass).unreleased);
-  const raidGlalie = publicCatalog(raw).find(entry => entry.form_id === glalie);
+  assert(hasMove(froslass, ice, 'Weather Ball (Ice)+'));
+  const froslassBoss = raidBossCatalog(catalog).find(boss => boss.formId === froslass);
+  assert(froslassBoss && !froslassBoss.unreleased);
+  const publicEntries = publicCatalog(raw);
+  assert.equal(publicEntries.find(entry => entry.form_id === froslass).unreleased, false);
+  const raidGlalie = publicEntries.find(entry => entry.form_id === glalie);
   assert(raidGlalie.unreleased_moves.includes('Ice Beam+'));
 
   now = Date.parse('2026-12-22T10:00:00');
   assert(hasMove(glalie, ice, 'Ice Beam+'));
-  now = Date.parse('2027-01-09T14:00:00');
-  assert(hasMove(froslass, ice, 'Weather Ball (Ice)+'));
-  assert(raidBossCatalog(catalog).some(boss => boss.formId === froslass));
   for (const [form, name] of [['ARMAROUGE', 'Armor Cannon'], ['CERULEDGE', 'Bitter Blade']]) {
     now = Date.parse('2027-01-16T13:59:59');
     assert(!hasMove(form, 'fire', name));

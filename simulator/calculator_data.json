@@ -51025,8 +51025,7 @@
         "elite": false
       }
     ],
-    "released": false,
-    "available_from": "2027-01-09T14:00:00",
+    "released": true,
     "mega_charged_moves": [
       {
         "id": "WEATHER_BALL_ICE_PLUS",
